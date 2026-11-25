@@ -11,6 +11,7 @@
 
 <p align="center">
   <a href="#what-you-can-do">Features</a> ·
+  <a href="https://akoskappel.dev/projects/oasis">Case study</a> ·
   <a href="#try-it-locally">Try it locally</a> ·
   <a href="PRIVACY.md">Privacy</a> ·
   <a href="https://github.com/AkosKappel/Oasis/issues">Support</a>
