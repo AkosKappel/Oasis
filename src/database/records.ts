@@ -55,3 +55,28 @@ export function activeInSpace<
     .equals(spaceId)
     .filter((record) => record.deletedAt === undefined);
 }
+
+/** Returns the archive records missing from the database; throws when an existing ID belongs to another space, a deleted record or another parent. */
+export async function newArchiveRecords<
+  T extends RecordMetadata & { spaceId: string },
+  TInsert,
+>(
+  table: Table<T, string, TInsert>,
+  records: T[],
+  spaceId: string,
+  message: string,
+  sameParent: (existing: T, record: T) => boolean = () => true,
+): Promise<T[]> {
+  const existing = await table.bulkGet(records.map((record) => record.id));
+  return records.filter((record, index) => {
+    const found = existing[index];
+    if (!found) return true;
+    if (
+      found.spaceId !== spaceId ||
+      found.deletedAt !== undefined ||
+      !sameParent(found, record)
+    )
+      throw new Error(message);
+    return false;
+  });
+}

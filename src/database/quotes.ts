@@ -4,6 +4,7 @@ import {
   requireSpace,
   requireUniqueName,
   activeInSpace,
+  newArchiveRecords,
 } from './records';
 import type { Quote, QuoteCollection } from '@/types/entities';
 interface QuoteInput {
@@ -310,37 +311,21 @@ export function createQuoteRepository(
         async () => {
           await requireSpace(database, spaceId);
           const current = await active();
-          const collections = [...current.collections];
-          const quotes = [...current.quotes];
-          const addedCollections: QuoteCollection[] = [];
-          const addedQuotes: Quote[] = [];
-          for (const collection of archive.collections) {
-            const existing = await database.quoteCollections.get(collection.id);
-            if (existing) {
-              if (
-                existing.spaceId !== spaceId ||
-                existing.deletedAt !== undefined
-              )
-                throw new Error('A collection backup ID is unavailable.');
-            } else {
-              collections.push(collection);
-              addedCollections.push(collection);
-            }
-          }
-          for (const quote of archive.quotes) {
-            const existing = await database.quotes.get(quote.id);
-            if (existing) {
-              if (
-                existing.spaceId !== spaceId ||
-                existing.deletedAt !== undefined ||
-                existing.collectionId !== quote.collectionId
-              )
-                throw new Error('A quote backup ID is unavailable.');
-            } else {
-              quotes.push(quote);
-              addedQuotes.push(quote);
-            }
-          }
+          const addedCollections = await newArchiveRecords(
+            database.quoteCollections,
+            archive.collections,
+            spaceId,
+            'A collection backup ID is unavailable.',
+          );
+          const addedQuotes = await newArchiveRecords(
+            database.quotes,
+            archive.quotes,
+            spaceId,
+            'A quote backup ID is unavailable.',
+            (existing, quote) => existing.collectionId === quote.collectionId,
+          );
+          const collections = [...current.collections, ...addedCollections];
+          const quotes = [...current.quotes, ...addedQuotes];
           validateQuoteArchive({
             format: 'oasis-quotes',
             version: 1,

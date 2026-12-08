@@ -5,6 +5,7 @@ import {
   requireSpace,
   requireUniqueName,
   activeInSpace,
+  newArchiveRecords,
 } from './records';
 import type { AlbumImage, ImageAlbum } from '@/types/entities';
 
@@ -360,41 +361,23 @@ export function createAlbumRepository(
         async () => {
           await requireSpace(database, spaceId);
           const current = await active();
-          const albums = [...current.albums];
-          const images = [...current.images];
           const additions = {
-            albums: [] as ImageAlbum[],
-            images: [] as AlbumImage[],
+            albums: await newArchiveRecords(
+              database.albums,
+              archive.albums,
+              spaceId,
+              'A backup ID is unavailable. Restore into a fresh profile.',
+            ),
+            images: await newArchiveRecords(
+              database.albumImages,
+              archive.images,
+              spaceId,
+              'A backup image ID is unavailable.',
+              (existing, image) => existing.albumId === image.albumId,
+            ),
           };
-          for (const album of archive.albums) {
-            const existing = await database.albums.get(album.id);
-            if (existing) {
-              if (
-                existing.spaceId !== spaceId ||
-                existing.deletedAt !== undefined
-              )
-                throw new Error(
-                  'A backup ID is unavailable. Restore into a fresh profile.',
-                );
-            } else {
-              albums.push(album);
-              additions.albums.push(album);
-            }
-          }
-          for (const image of archive.images) {
-            const existing = await database.albumImages.get(image.id);
-            if (existing) {
-              if (
-                existing.spaceId !== spaceId ||
-                existing.deletedAt !== undefined ||
-                existing.albumId !== image.albumId
-              )
-                throw new Error('A backup image ID is unavailable.');
-            } else {
-              images.push(image);
-              additions.images.push(image);
-            }
-          }
+          const albums = [...current.albums, ...additions.albums];
+          const images = [...current.images, ...additions.images];
           validateAlbumArchive({
             format: 'oasis-albums',
             version: 1,
