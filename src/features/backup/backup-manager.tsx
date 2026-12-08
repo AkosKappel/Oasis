@@ -6,7 +6,7 @@ import {
 } from '@/database/space-backup';
 import { useSpaceRepositories } from '@/features/spaces/space-context';
 import { reportStorageError } from '@/database/storage-health';
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import {
   MAX_BACKUP_BYTES,
@@ -25,35 +25,18 @@ function downloadFile(content: string, type: string, name: string) {
   link.click();
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
-export function BackupManager({
-  onClose,
-  embedded = false,
-}: {
-  onClose: () => void;
-  embedded?: boolean;
-}) {
+export function BackupManager({ onClose }: { onClose: () => void }) {
   const { spaceBackup, personalBackup, personalBookmarkHtml } =
     useSpaceRepositories();
   const { list, select } = useSpace();
   const [complete, setComplete] = useState<SpaceBackup>();
   const [restored, setRestored] = useState<string>();
   const [restoreName, setRestoreName] = useState('');
-  const dialog = useRef<HTMLDialogElement>(null);
-  const previousFocus = useRef(document.activeElement);
   const [backup, setBackup] = useState<Backup>();
   const [html, setHtml] = useState<HtmlImport>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
   const [message, setMessage] = useState('');
-  useEffect(() => {
-    if (embedded) return;
-    const previous = previousFocus.current;
-    dialog.current?.showModal();
-    return () => {
-      if (previous instanceof HTMLElement && previous.isConnected)
-        previous.focus();
-    };
-  }, [embedded]);
   async function run(action: () => Promise<void>) {
     if (busy) return;
     setBusy(true);
@@ -73,18 +56,8 @@ export function BackupManager({
     }
   }
   const date = () => new Date().toISOString().slice(0, 10);
-  const Container = embedded ? 'section' : 'dialog';
   return (
-    <Container
-      ref={embedded ? undefined : dialog}
-      aria-busy={busy}
-      onClose={onClose}
-      onCancel={(event) => {
-        if (busy) event.preventDefault();
-      }}
-      aria-labelledby="backup-title"
-      className={embedded ? undefined : 'editor'}
-    >
+    <section aria-busy={busy} aria-labelledby="backup-title">
       <h2 id="backup-title" className="text-2xl font-semibold">
         Backup and restore
       </h2>
@@ -351,6 +324,6 @@ export function BackupManager({
           Close
         </Button>
       </div>
-    </Container>
+    </section>
   );
 }

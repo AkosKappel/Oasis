@@ -1,6 +1,6 @@
 import { useSpaceRepositories } from '@/features/spaces/space-context';
 import { reportStorageError } from '@/database/storage-health';
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { validateAlbumArchive, type PreparedImage } from '@/database/albums';
 import { useAlbums } from './use-albums';
@@ -11,16 +11,8 @@ import {
 } from '@/database/builtin-albums';
 import { prepareImage, verifyArchivedImages } from './prepare-image';
 
-export function AlbumManager({
-  onClose,
-  embedded = false,
-}: {
-  onClose: () => void;
-  embedded?: boolean;
-}) {
+export function AlbumManager({ onClose }: { onClose: () => void }) {
   const { personalAlbums } = useSpaceRepositories();
-  const dialog = useRef<HTMLDialogElement>(null);
-  const previous = useRef(document.activeElement);
   const { data, error: loadError } = useAlbums();
   const [selected, setSelected] = useState('');
   const [name, setName] = useState('');
@@ -33,15 +25,6 @@ export function AlbumManager({
     data?.albums.find((item) => item.id === data.background?.albumId) ??
     data?.albums[0];
   const builtin = album ? isBuiltinAlbum(album.id) : false;
-  useEffect(() => {
-    if (embedded) return;
-    const focused = previous.current;
-    dialog.current?.showModal();
-    return () => {
-      if (focused instanceof HTMLElement && focused.isConnected)
-        focused.focus();
-    };
-  }, [embedded]);
   async function run(action: () => Promise<void>) {
     setBusy(true);
     setError(undefined);
@@ -59,18 +42,8 @@ export function AlbumManager({
       setBusy(false);
     }
   }
-  const Container = embedded ? 'section' : 'dialog';
   return (
-    <Container
-      ref={embedded ? undefined : dialog}
-      className={embedded ? undefined : 'editor !max-w-3xl'}
-      aria-labelledby="albums-title"
-      aria-busy={busy}
-      onClose={onClose}
-      onCancel={(event) => {
-        if (busy) event.preventDefault();
-      }}
-    >
+    <section aria-labelledby="albums-title" aria-busy={busy}>
       <div className="flex items-center justify-between gap-4">
         <h2 id="albums-title" className="text-2xl font-semibold">
           Image albums
@@ -455,6 +428,6 @@ export function AlbumManager({
           {message}
         </p>
       )}
-    </Container>
+    </section>
   );
 }

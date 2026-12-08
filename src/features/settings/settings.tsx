@@ -160,7 +160,6 @@ export function Settings({
         <div key={page} className="min-w-0">
           {(page === 'general' || page === 'appearance') && (
             <AppearanceSettings
-              embedded
               general={page === 'general'}
               appearance={appearance}
               onPreview={onPreview}
@@ -169,33 +168,27 @@ export function Settings({
             />
           )}
           {page === 'general' && <CaptureFolderSettings />}
-          {page === 'layout' && <LayoutManager embedded onClose={onClose} />}
+          {page === 'layout' && <LayoutManager onClose={onClose} />}
           {page === 'albums' && (
             <>
-              <AlbumManager embedded onClose={onClose} />
+              <AlbumManager onClose={onClose} />
               <ProviderSettings kind="picture" />
             </>
           )}
           {page === 'quotes' && (
             <>
-              <QuoteManager embedded onClose={onClose} />
+              <QuoteManager onClose={onClose} />
               <ProviderSettings kind="quote" />
             </>
           )}
-          {page === 'feedback' && (
-            <ContentPreferences embedded onClose={onClose} />
-          )}
+          {page === 'feedback' && <ContentPreferences onClose={onClose} />}
           {page === 'widgets' && (
-            <WidgetManager
-              embedded
-              onTaskPanelChange={setTaskPanel}
-              onClose={onClose}
-            />
+            <WidgetManager onTaskPanelChange={setTaskPanel} onClose={onClose} />
           )}
           {page === 'privacy' && <Privacy />}
           {page === 'data' && (
             <>
-              <BackupManager embedded onClose={onClose} />
+              <BackupManager onClose={onClose} />
               <TrashPanel />
             </>
           )}

@@ -1,19 +1,11 @@
 import { useSpaceRepositories } from '@/features/spaces/space-context';
 import { reportStorageError } from '@/database/storage-health';
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { validateQuoteArchive } from '@/database/quotes';
 import { useQuotes } from './use-quotes';
-export function QuoteManager({
-  onClose,
-  embedded = false,
-}: {
-  onClose: () => void;
-  embedded?: boolean;
-}) {
+export function QuoteManager({ onClose }: { onClose: () => void }) {
   const { personalQuotes } = useSpaceRepositories();
-  const dialog = useRef<HTMLDialogElement>(null);
-  const previous = useRef(document.activeElement);
   const { data, error: loadError } = useQuotes();
   const [selected, setSelected] = useState('');
   const [name, setName] = useState('');
@@ -27,15 +19,6 @@ export function QuoteManager({
   const collection =
     data?.collections.find((item) => item.id === selected) ??
     data?.collections[0];
-  useEffect(() => {
-    if (embedded) return;
-    const focused = previous.current;
-    dialog.current?.showModal();
-    return () => {
-      if (focused instanceof HTMLElement && focused.isConnected)
-        focused.focus();
-    };
-  }, [embedded]);
   async function run(action: () => Promise<void>) {
     setBusy(true);
     setError(undefined);
@@ -53,18 +36,8 @@ export function QuoteManager({
       setBusy(false);
     }
   }
-  const Container = embedded ? 'section' : 'dialog';
   return (
-    <Container
-      ref={embedded ? undefined : dialog}
-      className={embedded ? undefined : 'editor !max-w-2xl'}
-      aria-labelledby="quotes-title"
-      aria-busy={busy}
-      onClose={onClose}
-      onCancel={(event) => {
-        if (busy) event.preventDefault();
-      }}
-    >
+    <section aria-labelledby="quotes-title" aria-busy={busy}>
       <div className="flex items-center justify-between gap-4">
         <h2 id="quotes-title" className="text-2xl font-semibold">
           Quote collections
@@ -363,6 +336,6 @@ export function QuoteManager({
           {message}
         </p>
       )}
-    </Container>
+    </section>
   );
 }

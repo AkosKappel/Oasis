@@ -3,7 +3,7 @@ import { TaskListDialog } from './task-list';
 import { downloadWidgetText } from './download-text';
 import { useSpaceRepositories } from '@/features/spaces/space-context';
 import { WeatherSettingsPanel } from '@/features/weather/weather-settings';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import {
   localDateTime,
@@ -15,19 +15,15 @@ import { useHomeWidgets } from './use-home-widgets';
 const timeZones = ['UTC', ...Intl.supportedValuesOf('timeZone')];
 export function WidgetManager({
   onClose,
-  embedded = false,
   onTaskPanelChange,
 }: {
   onClose: () => void;
-  embedded?: boolean;
   onTaskPanelChange?: (
     panel: { title: string; back: () => void } | undefined,
   ) => void;
 }) {
   const { offer } = useUndo();
   const { personalHomeWidgets } = useSpaceRepositories();
-  const ref = useRef<HTMLDialogElement>(null),
-    previous = useRef(document.activeElement);
   const { widgets, error: loadError } = useHomeWidgets();
   const [taskList, setTaskList] = useState<HomeWidget>();
   const [editing, setEditing] = useState<HomeWidget>();
@@ -39,15 +35,6 @@ export function WidgetManager({
   const [visible, setVisible] = useState(true);
   const [busy, setBusy] = useState(false),
     [error, setError] = useState<string>();
-  useEffect(() => {
-    if (embedded) return;
-    const focused = previous.current;
-    ref.current?.showModal();
-    return () => {
-      if (focused instanceof HTMLElement && focused.isConnected)
-        focused.focus();
-    };
-  }, [embedded]);
   function closeTasks() {
     const id = taskList?.id;
     setTaskList(undefined);
@@ -96,20 +83,10 @@ export function WidgetManager({
     setText('');
     setVisible(kind !== 'note' && kind !== 'tasks');
   }
-  if (taskList && embedded)
+  if (taskList)
     return <TaskListDialog embedded widget={taskList} onClose={closeTasks} />;
-  const Container = embedded ? 'section' : 'dialog';
   return (
-    <Container
-      ref={embedded ? undefined : ref}
-      className={embedded ? undefined : 'editor'}
-      aria-labelledby="widgets-title"
-      aria-busy={busy}
-      onClose={onClose}
-      onCancel={(event) => {
-        if (busy) event.preventDefault();
-      }}
-    >
+    <section aria-labelledby="widgets-title" aria-busy={busy}>
       <div className="flex items-center justify-between gap-3">
         <h2 id="widgets-title" className="text-2xl font-semibold">
           Widgets
@@ -346,12 +323,6 @@ export function WidgetManager({
           {error || loadError}
         </p>
       )}
-      {taskList && (
-        <TaskListDialog
-          widget={taskList}
-          onClose={() => setTaskList(undefined)}
-        />
-      )}
-    </Container>
+    </section>
   );
 }

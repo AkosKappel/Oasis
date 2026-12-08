@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import {
   defaultDashboardItems,
@@ -167,38 +167,11 @@ function LayoutForm({
     </form>
   );
 }
-export function LayoutManager({
-  onClose,
-  embedded = false,
-}: {
-  onClose: () => void;
-  embedded?: boolean;
-}) {
-  const ref = useRef<HTMLDialogElement>(null),
-    previous = useRef(document.activeElement);
+export function LayoutManager({ onClose }: { onClose: () => void }) {
   const [busy, setBusy] = useState(false);
   const { layout, error } = useDashboardLayout();
-  useEffect(() => {
-    if (embedded) return;
-    const focused = previous.current;
-    ref.current?.showModal();
-    return () => {
-      if (focused instanceof HTMLElement && focused.isConnected)
-        focused.focus();
-    };
-  }, [embedded]);
-  const Container = embedded ? 'section' : 'dialog';
   return (
-    <Container
-      ref={embedded ? undefined : ref}
-      aria-busy={busy}
-      onClose={onClose}
-      onCancel={(event) => {
-        if (busy) event.preventDefault();
-      }}
-      aria-labelledby="layout-title"
-      className={embedded ? undefined : 'editor !max-w-2xl'}
-    >
+    <section aria-busy={busy} aria-labelledby="layout-title">
       <h2 id="layout-title" className="text-2xl font-semibold">
         Home layout
       </h2>
@@ -217,6 +190,6 @@ export function LayoutManager({
           </Button>
         </>
       )}
-    </Container>
+    </section>
   );
 }

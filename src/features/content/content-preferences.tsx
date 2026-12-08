@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
 import { Button } from '@/components/ui/button';
 import { useContentFeedback } from './use-content-feedback';
 import { useAlbums } from '@/features/albums/use-albums';
@@ -10,13 +9,7 @@ import {
   storageWriteSucceeded,
 } from '@/database/storage-health';
 import type { ContentKind } from '@/database/content-feedback';
-export function ContentPreferences({
-  onClose,
-  embedded = false,
-}: {
-  onClose: () => void;
-  embedded?: boolean;
-}) {
+export function ContentPreferences({ onClose }: { onClose: () => void }) {
   const { contentFeedback } = useSpaceRepositories();
   const { feedback, error: loadError } = useContentFeedback();
   const { data: albums } = useAlbums(),
@@ -29,8 +22,7 @@ export function ContentPreferences({
   const [confirm, setConfirm] = useState(false),
     [message, setMessage] = useState<string>(),
     [error, setError] = useState<string>();
-  const dialog = useRef<HTMLDialogElement>(null),
-    search = useRef<HTMLInputElement>(null),
+  const search = useRef<HTMLInputElement>(null),
     clearTrigger = useRef<HTMLButtonElement>(null);
   const focusAfterWrite = useRef(false);
   useEffect(() => {
@@ -39,15 +31,6 @@ export function ContentPreferences({
       focusAfterWrite.current = false;
     }
   }, [busy]);
-  const [previousFocus] = useState(document.activeElement);
-  useEffect(() => {
-    if (embedded) return;
-    dialog.current?.showModal();
-    return () => {
-      if (previousFocus instanceof HTMLElement && previousFocus.isConnected)
-        previousFocus.focus();
-    };
-  }, [embedded, previousFocus]);
   const rows = useMemo(() => {
     const images = new Map(
       albums?.images.map((image) => [image.id, image.name]),
@@ -108,18 +91,8 @@ export function ContentPreferences({
       setBusy(false);
     }
   }
-  const Container = embedded ? 'section' : 'dialog';
-  const content = (
-    <Container
-      ref={embedded ? undefined : dialog}
-      className={embedded ? undefined : 'editor'}
-      aria-labelledby="content-preferences-title"
-      aria-busy={busy}
-      onClose={onClose}
-      onCancel={(event) => {
-        if (busy) event.preventDefault();
-      }}
-    >
+  return (
+    <section aria-labelledby="content-preferences-title" aria-busy={busy}>
       <div className="flex items-center justify-between gap-4">
         <h2 id="content-preferences-title" className="text-2xl font-semibold">
           Content preferences
@@ -301,7 +274,6 @@ export function ContentPreferences({
           {message}
         </p>
       )}
-    </Container>
+    </section>
   );
-  return embedded ? content : createPortal(content, document.body);
 }

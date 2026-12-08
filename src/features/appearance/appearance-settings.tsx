@@ -1,28 +1,24 @@
 import { SEARCH_ENGINES, type SearchEngine } from '@/lib/search-engines';
 import { reportStorageError } from '@/database/storage-health';
-import { useEffect, useRef, useState, type SubmitEvent } from 'react';
+import { useEffect, useState, type SubmitEvent } from 'react';
 import { Button } from '@/components/ui/button';
 import type { Appearance } from '@/database/appearance';
 import { normalizeHex } from '@/lib/colors';
 import { appearanceColors } from './apply-appearance';
 
 export function AppearanceSettings({
-  embedded = false,
   general = false,
   appearance,
   onClose,
   onPreview,
   onSave,
 }: {
-  embedded?: boolean;
   general?: boolean;
   appearance: Appearance;
   onClose: () => void;
   onPreview: (appearance: Appearance) => void;
   onSave: (appearance: Appearance) => Promise<void>;
 }) {
-  const previousFocus = useRef(document.activeElement);
-  const dialog = useRef<HTMLDialogElement>(null);
   const [systemDark, setSystemDark] = useState(
     () => window.matchMedia('(prefers-color-scheme: dark)').matches,
   );
@@ -37,15 +33,6 @@ export function AppearanceSettings({
   const [secondaryInput, setSecondaryInput] = useState<string>();
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
-  useEffect(() => {
-    if (embedded) return;
-    const previous = previousFocus.current;
-    dialog.current?.showModal();
-    return () => {
-      if (previous instanceof HTMLElement && previous.isConnected)
-        previous.focus();
-    };
-  }, [embedded]);
   const dark = draft.theme === 'system' ? systemDark : draft.theme === 'dark';
   const colors = appearanceColors(draft, dark);
   function update(patch: Partial<Appearance>) {
@@ -84,18 +71,8 @@ export function AppearanceSettings({
       setBusy(false);
     }
   }
-  const Container = embedded ? 'section' : 'dialog';
   return (
-    <Container
-      ref={embedded ? undefined : dialog}
-      className={embedded ? undefined : 'editor'}
-      aria-labelledby="appearance-title"
-      aria-busy={busy}
-      onClose={onClose}
-      onCancel={(event) => {
-        if (busy) event.preventDefault();
-      }}
-    >
+    <section aria-labelledby="appearance-title" aria-busy={busy}>
       <form onSubmit={save} className="flex flex-col gap-5">
         <h2 id="appearance-title" className="text-2xl font-semibold">
           {general ? 'General' : 'Appearance'}
@@ -509,6 +486,6 @@ export function AppearanceSettings({
           <Button disabled={busy}>{busy ? 'Saving…' : 'Save settings'}</Button>
         </div>
       </form>
-    </Container>
+    </section>
   );
 }
