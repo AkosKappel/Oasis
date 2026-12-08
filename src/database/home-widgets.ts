@@ -1,5 +1,5 @@
 import { db, type OasisDatabase } from './schema';
-import { requireOwnedRecord, requireSpace } from './records';
+import { requireOwnedRecord, requireSpace, activeInSpace } from './records';
 import type { RecordMetadata } from '@/types/entities';
 export type WidgetInput =
   | { kind: 'tasks'; label: string; visible: boolean }
@@ -92,11 +92,9 @@ export function createHomeWidgetRepository(
         database.homeWidgets,
         async () => {
           await requireSpace(database, spaceId);
-          return database.homeWidgets
-            .where('spaceId')
-            .equals(spaceId)
-            .filter((item) => item.deletedAt === undefined)
-            .sortBy('createdAt');
+          return activeInSpace(database.homeWidgets, spaceId).sortBy(
+            'createdAt',
+          );
         },
       );
     },

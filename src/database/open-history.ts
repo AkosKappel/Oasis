@@ -1,5 +1,5 @@
 import { db, type OasisDatabase } from './schema';
-import { requireOwnedRecord, requireSpace } from './records';
+import { requireOwnedRecord, requireSpace, activeInSpace } from './records';
 
 export function createOpenHistoryRepository(
   spaceId: string,
@@ -49,15 +49,11 @@ export function createOpenHistoryRepository(
         database.bookmarks,
         async () => {
           await requireSpace(database, spaceId);
-          await database.bookmarks
-            .where('spaceId')
-            .equals(spaceId)
-            .filter((record) => record.deletedAt === undefined)
-            .modify({
-              openCount: 0,
-              lastOpenedAt: undefined,
-              updatedAt: Date.now(),
-            });
+          await activeInSpace(database.bookmarks, spaceId).modify({
+            openCount: 0,
+            lastOpenedAt: undefined,
+            updatedAt: Date.now(),
+          });
         },
       );
     },

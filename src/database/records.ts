@@ -45,3 +45,13 @@ export async function requireUniqueName<
     .first();
   if (duplicate) throw new Error(`A ${label} with this name already exists.`);
 }
+
+export function activeInSpace<
+  T extends RecordMetadata & { spaceId: string },
+  TInsert,
+>(table: Table<T, string, TInsert>, spaceId: string) {
+  return table
+    .where('spaceId')
+    .equals(spaceId)
+    .filter((record) => record.deletedAt === undefined);
+}

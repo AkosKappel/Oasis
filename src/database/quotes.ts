@@ -1,5 +1,10 @@
 import { db, type OasisDatabase } from './schema';
-import { requireOwnedRecord, requireSpace, requireUniqueName } from './records';
+import {
+  requireOwnedRecord,
+  requireSpace,
+  requireUniqueName,
+  activeInSpace,
+} from './records';
 import type { Quote, QuoteCollection } from '@/types/entities';
 interface QuoteInput {
   text: string;
@@ -92,16 +97,8 @@ export function createQuoteRepository(
   const settingsId = `${spaceId}:quotes`;
   async function active() {
     const [collections, quotes] = await Promise.all([
-      database.quoteCollections
-        .where('spaceId')
-        .equals(spaceId)
-        .filter((item) => item.deletedAt === undefined)
-        .sortBy('name'),
-      database.quotes
-        .where('spaceId')
-        .equals(spaceId)
-        .filter((item) => item.deletedAt === undefined)
-        .sortBy('createdAt'),
+      activeInSpace(database.quoteCollections, spaceId).sortBy('name'),
+      activeInSpace(database.quotes, spaceId).sortBy('createdAt'),
     ]);
     return { collections, quotes };
   }
@@ -156,11 +153,8 @@ export function createQuoteRepository(
             return id;
           }
           if (
-            (await database.quoteCollections
-              .where('spaceId')
-              .equals(spaceId)
-              .filter((item) => item.deletedAt === undefined)
-              .count()) >= 50
+            (await activeInSpace(database.quoteCollections, spaceId).count()) >=
+            50
           )
             throw new Error('Keep up to 50 quote collections.');
           const collection = {
@@ -203,13 +197,7 @@ export function createQuoteRepository(
             await database.quotes.update(id, { ...values, updatedAt: now });
             return id;
           }
-          if (
-            (await database.quotes
-              .where('spaceId')
-              .equals(spaceId)
-              .filter((quote) => quote.deletedAt === undefined)
-              .count()) >= 2000
-          )
+          if ((await activeInSpace(database.quotes, spaceId).count()) >= 2000)
             throw new Error('Keep up to 2,000 quotes.');
           const quote = {
             ...values,

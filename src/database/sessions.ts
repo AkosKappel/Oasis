@@ -1,5 +1,5 @@
 import { db, type OasisDatabase } from './schema';
-import { requireOwnedRecord, requireSpace } from './records';
+import { requireOwnedRecord, requireSpace, activeInSpace } from './records';
 import { validateBookmark } from './bookmarks';
 import {
   MAX_SESSION_TABS,
@@ -56,11 +56,10 @@ export function createSessionRepository(
                 'A top-level folder with this name already exists. Choose it from the folder list.',
               );
           }
-          const existing = await database.bookmarks
-            .where('spaceId')
-            .equals(spaceId)
-            .filter((row) => row.deletedAt === undefined)
-            .toArray();
+          const existing = await activeInSpace(
+            database.bookmarks,
+            spaceId,
+          ).toArray();
           const urls = new Set(existing.map((row) => row.url));
           const unique = values.filter((row) => {
             if (urls.has(row.url)) return false;

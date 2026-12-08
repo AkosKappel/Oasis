@@ -1,6 +1,11 @@
 import { db, type OasisDatabase } from './schema';
 import { builtinAlbums, isBuiltinAlbum } from './builtin-albums';
-import { requireOwnedRecord, requireSpace, requireUniqueName } from './records';
+import {
+  requireOwnedRecord,
+  requireSpace,
+  requireUniqueName,
+  activeInSpace,
+} from './records';
 import type { AlbumImage, ImageAlbum } from '@/types/entities';
 
 const MAX_ALBUM_BYTES = 30 * 1024 * 1024;
@@ -120,16 +125,8 @@ export function createAlbumRepository(
   const backgroundId = `${spaceId}:background`;
   async function active() {
     const [albums, images] = await Promise.all([
-      database.albums
-        .where('spaceId')
-        .equals(spaceId)
-        .filter((item) => item.deletedAt === undefined)
-        .sortBy('name'),
-      database.albumImages
-        .where('spaceId')
-        .equals(spaceId)
-        .filter((item) => item.deletedAt === undefined)
-        .sortBy('createdAt'),
+      activeInSpace(database.albums, spaceId).sortBy('name'),
+      activeInSpace(database.albumImages, spaceId).sortBy('createdAt'),
     ]);
     return { albums, images };
   }
@@ -178,13 +175,7 @@ export function createAlbumRepository(
             await database.albums.update(id, { name: value, updatedAt: now });
             return id;
           }
-          if (
-            (await database.albums
-              .where('spaceId')
-              .equals(spaceId)
-              .filter((item) => item.deletedAt === undefined)
-              .count()) >= 50
-          )
+          if ((await activeInSpace(database.albums, spaceId).count()) >= 50)
             throw new Error('Keep up to 50 albums.');
           const record = {
             id: crypto.randomUUID(),

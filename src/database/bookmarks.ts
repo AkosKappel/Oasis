@@ -7,7 +7,7 @@ import { moveBefore } from './manual-order';
 import { createLibraryPreferencesRepository } from './library-preferences';
 import { db, type OasisDatabase } from './schema';
 import type { Bookmark } from '@/types/entities';
-import { requireOwnedRecord, requireSpace } from './records';
+import { requireOwnedRecord, requireSpace, activeInSpace } from './records';
 
 export interface BookmarkInput {
   customIcon?: string;
@@ -80,10 +80,7 @@ export function createBookmarkRepository(
   return {
     async list() {
       await requireSpace(database, spaceId);
-      return database.bookmarks
-        .where('spaceId')
-        .equals(spaceId)
-        .filter((bookmark) => bookmark.deletedAt === undefined)
+      return activeInSpace(database.bookmarks, spaceId)
         .reverse()
         .sortBy('createdAt');
     },
@@ -103,16 +100,8 @@ export function createBookmarkRepository(
               'bookmark',
             );
           const [bookmarks, tags] = await Promise.all([
-            database.bookmarks
-              .where('spaceId')
-              .equals(spaceId)
-              .filter((record) => record.deletedAt === undefined)
-              .toArray(),
-            database.tags
-              .where('spaceId')
-              .equals(spaceId)
-              .filter((record) => record.deletedAt === undefined)
-              .toArray(),
+            activeInSpace(database.bookmarks, spaceId).toArray(),
+            activeInSpace(database.tags, spaceId).toArray(),
           ]);
           return suggestBookmarkTags(bookmarks, tags, url, spaceId, excludeId);
         },
@@ -169,11 +158,10 @@ export function createBookmarkRepository(
               await requireOwnedRecord(database.tags, tagId, spaceId, 'tag');
           }
           if ('favicon' in values || 'image' in values) {
-            const records = await database.bookmarks
-              .where('spaceId')
-              .equals(spaceId)
-              .filter((record) => record.deletedAt === undefined)
-              .toArray();
+            const records = await activeInSpace(
+              database.bookmarks,
+              spaceId,
+            ).toArray();
             const existing = id
               ? await requireOwnedRecord(
                   database.bookmarks,
@@ -302,11 +290,10 @@ export function createBookmarkRepository(
               spaceId,
               'folder',
             );
-          const records = await database.bookmarks
-            .where('spaceId')
-            .equals(spaceId)
-            .filter((record) => record.deletedAt === undefined)
-            .toArray();
+          const records = await activeInSpace(
+            database.bookmarks,
+            spaceId,
+          ).toArray();
           const changes = moveBefore(records, id, beforeId);
           const byId = new Map(records.map((record) => [record.id, record]));
           await database.bookmarks.bulkPut(

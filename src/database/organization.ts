@@ -2,7 +2,12 @@ import { validateIcon } from './bookmarks';
 import { moveBefore } from './manual-order';
 import { createLibraryPreferencesRepository } from './library-preferences';
 import { db, type OasisDatabase } from './schema';
-import { requireOwnedRecord, requireSpace, requireUniqueName } from './records';
+import {
+  requireOwnedRecord,
+  requireSpace,
+  requireUniqueName,
+  activeInSpace,
+} from './records';
 
 interface TagInput {
   name: string;
@@ -25,16 +30,8 @@ export function createOrganizationRepository(
     async list() {
       await requireSpace(database, spaceId);
       const [folders, tags] = await Promise.all([
-        database.folders
-          .where('spaceId')
-          .equals(spaceId)
-          .filter((item) => item.deletedAt === undefined)
-          .sortBy('name'),
-        database.tags
-          .where('spaceId')
-          .equals(spaceId)
-          .filter((item) => item.deletedAt === undefined)
-          .sortBy('name'),
+        activeInSpace(database.folders, spaceId).sortBy('name'),
+        activeInSpace(database.tags, spaceId).sortBy('name'),
       ]);
       return { folders, tags };
     },

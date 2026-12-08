@@ -1,7 +1,7 @@
 import { db, type OasisDatabase } from './schema';
 import { validateBookmark, type BookmarkInput } from './bookmarks';
 import { createBackupRepository, validateBackup, type Backup } from './backup';
-import { requireSpace } from './records';
+import { requireSpace, activeInSpace } from './records';
 import type { Bookmark, Folder } from '@/types/entities';
 
 // Larger or deeper libraries can use JSON until streaming HTML import is available.
@@ -181,16 +181,14 @@ export function createBookmarkHtmlRepository(
         database.bookmarks,
         async () => {
           await requireSpace(database, spaceId);
-          const folders = await database.folders
-            .where('spaceId')
-            .equals(spaceId)
-            .filter((record) => record.deletedAt === undefined)
-            .toArray();
-          const bookmarks = await database.bookmarks
-            .where('spaceId')
-            .equals(spaceId)
-            .filter((record) => record.deletedAt === undefined)
-            .toArray();
+          const folders = await activeInSpace(
+            database.folders,
+            spaceId,
+          ).toArray();
+          const bookmarks = await activeInSpace(
+            database.bookmarks,
+            spaceId,
+          ).toArray();
           const siblingKey = (parent: string | undefined, name: string) =>
             JSON.stringify([parent ?? null, name.toLowerCase()]);
           const existingFolders = new Map(

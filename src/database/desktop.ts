@@ -1,5 +1,5 @@
 import { db, type OasisDatabase } from './schema';
-import { requireSpace } from './records';
+import { requireSpace, activeInSpace } from './records';
 import type { RecordMetadata } from '@/types/entities';
 
 export const DESKTOP_COLUMNS = 8;
@@ -37,9 +37,7 @@ export function createDesktopRepository(
   database: OasisDatabase = db,
 ) {
   async function active() {
-    return (
-      await database.desktopItems.where('spaceId').equals(spaceId).toArray()
-    ).filter((item) => item.deletedAt === undefined);
+    return activeInSpace(database.desktopItems, spaceId).toArray();
   }
   async function owned(id: string) {
     const item = await database.desktopItems.get(id);

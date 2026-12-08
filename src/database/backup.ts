@@ -1,6 +1,6 @@
 import { assertBookmarkMediaBudget } from './bookmark-media';
 import { db, type OasisDatabase } from './schema';
-import { requireSpace } from './records';
+import { requireSpace, activeInSpace } from './records';
 import { validateBookmark } from './bookmarks';
 import type { Bookmark, Folder, Tag } from '@/types/entities';
 
@@ -212,20 +212,10 @@ export function createBackupRepository(
 ) {
   async function snapshot(): Promise<Backup> {
     await requireSpace(database, spaceId);
-    const active = <T extends { deletedAt?: number }>(record: T) =>
-      record.deletedAt === undefined;
     const [bookmarks, folders, tags] = await Promise.all([
-      database.bookmarks
-        .where('spaceId')
-        .equals(spaceId)
-        .filter(active)
-        .toArray(),
-      database.folders
-        .where('spaceId')
-        .equals(spaceId)
-        .filter(active)
-        .toArray(),
-      database.tags.where('spaceId').equals(spaceId).filter(active).toArray(),
+      activeInSpace(database.bookmarks, spaceId).toArray(),
+      activeInSpace(database.folders, spaceId).toArray(),
+      activeInSpace(database.tags, spaceId).toArray(),
     ]);
     return {
       format: 'oasis',

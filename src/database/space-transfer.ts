@@ -1,6 +1,6 @@
 import { assertBookmarkMediaBudget } from './bookmark-media';
 import { db, type OasisDatabase } from './schema';
-import { requireOwnedRecord, requireSpace } from './records';
+import { requireOwnedRecord, requireSpace, activeInSpace } from './records';
 import type { Bookmark, Folder, Tag } from '@/types/entities';
 interface TransferRequest {
   ids: string[];
@@ -56,26 +56,12 @@ export function createSpaceTransferRepository(
           requireOwnedRecord(database.bookmarks, id, spaceId, 'bookmark'),
         ),
     );
-    const active = (record: { deletedAt?: number }) =>
-      record.deletedAt === undefined;
     const [sourceFolders, sourceTags, targetFolders, targetTags] =
       await Promise.all([
-        database.folders
-          .where('spaceId')
-          .equals(spaceId)
-          .filter(active)
-          .toArray(),
-        database.tags.where('spaceId').equals(spaceId).filter(active).toArray(),
-        database.folders
-          .where('spaceId')
-          .equals(request.target)
-          .filter(active)
-          .toArray(),
-        database.tags
-          .where('spaceId')
-          .equals(request.target)
-          .filter(active)
-          .toArray(),
+        activeInSpace(database.folders, spaceId).toArray(),
+        activeInSpace(database.tags, spaceId).toArray(),
+        activeInSpace(database.folders, request.target).toArray(),
+        activeInSpace(database.tags, request.target).toArray(),
       ]);
     const folders = new Map(sourceFolders.map((item) => [item.id, item]));
     const tags = new Map(sourceTags.map((item) => [item.id, item]));
@@ -232,11 +218,10 @@ export function createSpaceTransferRepository(
           throw new Error(
             'The library changed. Review the transfer again before saving.',
           );
-        const current = await database.bookmarks
-          .where('spaceId')
-          .equals(review.request.target)
-          .filter((record) => record.deletedAt === undefined)
-          .toArray();
+        const current = await activeInSpace(
+          database.bookmarks,
+          review.request.target,
+        ).toArray();
         assertBookmarkMediaBudget([...current, ...plan.bookmarks], current);
         await database.folders.bulkAdd(plan.newFolders);
         await database.tags.bulkAdd(plan.newTags);

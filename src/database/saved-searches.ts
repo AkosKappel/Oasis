@@ -1,5 +1,10 @@
 import { db, type OasisDatabase } from './schema';
-import { requireOwnedRecord, requireSpace, requireUniqueName } from './records';
+import {
+  requireOwnedRecord,
+  requireSpace,
+  requireUniqueName,
+  activeInSpace,
+} from './records';
 import type { RecordMetadata } from '@/types/entities';
 export interface SavedSearch extends RecordMetadata {
   spaceId: string;
@@ -28,11 +33,7 @@ export function createSavedSearchRepository(
   return {
     async list() {
       await requireSpace(database, spaceId);
-      return database.savedSearches
-        .where('spaceId')
-        .equals(spaceId)
-        .filter((record) => record.deletedAt === undefined)
-        .sortBy('name');
+      return activeInSpace(database.savedSearches, spaceId).sortBy('name');
     },
     async save(
       input: { name: string; query: string },
@@ -67,11 +68,7 @@ export function createSavedSearchRepository(
           );
           if (
             !previous &&
-            (await database.savedSearches
-              .where('spaceId')
-              .equals(spaceId)
-              .filter((record) => record.deletedAt === undefined)
-              .count()) >= 50
+            (await activeInSpace(database.savedSearches, spaceId).count()) >= 50
           )
             throw new Error(
               'Keep up to 50 saved searches per space. Remove one before adding another.',

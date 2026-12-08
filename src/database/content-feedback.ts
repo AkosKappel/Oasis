@@ -1,5 +1,5 @@
 import { db, type OasisDatabase } from './schema';
-import { requireOwnedRecord, requireSpace } from './records';
+import { requireOwnedRecord, requireSpace, activeInSpace } from './records';
 import { builtinAlbums } from './builtin-albums';
 import type { RecordMetadata } from '@/types/entities';
 export type ContentKind = 'image' | 'quote';
@@ -17,11 +17,7 @@ export function createContentFeedbackRepository(
   return {
     async list() {
       await requireSpace(database, spaceId);
-      return database.contentFeedback
-        .where('spaceId')
-        .equals(spaceId)
-        .filter((record) => record.deletedAt === undefined)
-        .toArray();
+      return activeInSpace(database.contentFeedback, spaceId).toArray();
     },
     async clear(id: string) {
       await database.transaction(
