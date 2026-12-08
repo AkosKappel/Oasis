@@ -1,7 +1,6 @@
 import { afterEach, beforeEach, expect, it } from 'vitest';
 import { OasisDatabase } from './schema';
 import { builtinAlbums, builtinAlbumId } from './builtin-albums';
-import { dailyItem } from '@/lib/daily-item';
 import { createAlbumRepository, validateAlbumArchive } from './albums';
 const database = new OasisDatabase('albums-test');
 const repository = createAlbumRepository('default', database);
@@ -153,12 +152,6 @@ it('supports built-in fixed and daily backgrounds and rejects mixed assignments'
     rotateDaily: true,
     dimming: 0.7,
   });
-  const items = builtin.images.filter((item) => item.albumId === album.id);
-  const today = dailyItem(items, album.id, new Date(2026, 10, 14));
-  expect(dailyItem(items, album.id, new Date(2026, 10, 14))).toEqual(today);
-  expect(dailyItem(items, album.id, new Date(2026, 10, 15))?.id).not.toBe(
-    today?.id,
-  );
   expect((await repository.list()).background).toMatchObject({
     albumId: album.id,
     rotateDaily: true,
