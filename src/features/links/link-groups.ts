@@ -1,3 +1,4 @@
+import { compareManualOrder } from '@/database/manual-order';
 import type { Bookmark, Folder, Tag } from '@/types/entities';
 import { filterBookmarks } from '@/features/bookmarks/filter-bookmarks';
 import { smartCollection } from '@/features/bookmarks/smart-collections';
@@ -29,7 +30,7 @@ export function linkGroups(
   const nodes = new Map<string, LinkFolderNode>();
   const sorted = [...folders].sort((a, b) =>
     manualFolders
-      ? a.sortOrder - b.sortOrder || a.id.localeCompare(b.id)
+      ? compareManualOrder(a, b)
       : a.name.localeCompare(b.name) || a.id.localeCompare(b.id),
   );
   for (const folder of sorted)

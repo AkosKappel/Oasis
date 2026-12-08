@@ -176,3 +176,28 @@ it('refuses to export orphaned structures instead of silently losing records', (
     }),
   ).toThrow();
 });
+it('exports bookmarks with the same rank in Library order', () => {
+  const bookmark = (id: string) => ({
+    id,
+    spaceId: 'default',
+    title: id,
+    url: `https://example.com/${id}`,
+    tags: [],
+    isFavorite: false,
+    isPinned: false,
+    sortOrder: 0,
+    openCount: 0,
+    createdAt: 1,
+    updatedAt: 1,
+  });
+  const html = serializeBookmarkHtml({
+    format: 'oasis',
+    version: 1,
+    spaceId: 'default',
+    exportedAt: 1,
+    folders: [],
+    tags: [],
+    bookmarks: [bookmark('b'), bookmark('a')],
+  });
+  expect(html.indexOf('>a</A>')).toBeLessThan(html.indexOf('>b</A>'));
+});

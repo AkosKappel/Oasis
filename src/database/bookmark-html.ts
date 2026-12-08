@@ -1,3 +1,4 @@
+import { compareManualOrder } from './manual-order';
 import { db, type OasisDatabase } from './schema';
 import { validateBookmark, type BookmarkInput } from './bookmarks';
 import { createBackupRepository, validateBackup, type Backup } from './backup';
@@ -145,7 +146,7 @@ export function serializeBookmarkHtml(input: Backup): string {
       continue;
     }
     for (const bookmark of (bookmarks.get(event.id) ?? []).sort(
-      (a, b) => a.sortOrder - b.sortOrder,
+      compareManualOrder,
     )) {
       lines.push(
         `${indent}    <DT><A HREF="${escape(bookmark.url)}" ADD_DATE="${Math.floor(bookmark.createdAt / 1000)}" LAST_MODIFIED="${Math.floor(bookmark.updatedAt / 1000)}">${escape(bookmark.title)}</A>`,
@@ -154,7 +155,7 @@ export function serializeBookmarkHtml(input: Backup): string {
         lines.push(`${indent}    <DD>${escape(bookmark.description)}`);
     }
     for (const folder of (folders.get(event.id) ?? [])
-      .sort((a, b) => a.sortOrder - b.sortOrder || a.name.localeCompare(b.name))
+      .sort(compareManualOrder)
       .reverse())
       events.push({ kind: 'folder', folder, depth: event.depth + 1 });
   }

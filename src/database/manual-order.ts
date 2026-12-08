@@ -1,11 +1,16 @@
+/** Manual order with the ID as a stable tie-break, since imports can give records the same rank. */
+export function compareManualOrder(
+  a: { id: string; sortOrder: number },
+  b: { id: string; sortOrder: number },
+) {
+  return a.sortOrder - b.sortOrder || a.id.localeCompare(b.id);
+}
 export function moveBefore<T extends { id: string; sortOrder: number }>(
   records: T[],
   id: string,
   beforeId: string | null,
 ): { id: string; sortOrder: number }[] {
-  const ordered = [...records].sort(
-    (a, b) => a.sortOrder - b.sortOrder || a.id.localeCompare(b.id),
-  );
+  const ordered = [...records].sort(compareManualOrder);
   const source = ordered.find((record) => record.id === id);
   if (
     !source ||

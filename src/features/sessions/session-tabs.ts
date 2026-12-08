@@ -1,3 +1,4 @@
+import { compareManualOrder } from '@/database/manual-order';
 import { captureTab } from '@/features/capture/capture-tab';
 import { descendantFolderIds } from '@/features/organization/folder-tree';
 import type { Bookmark, Folder } from '@/types/entities';
@@ -56,7 +57,7 @@ export function folderSession(
   return sessionPreview(
     [...bookmarks]
       .filter((row) => row.folderId && ids.has(row.folderId))
-      .sort((a, b) => a.sortOrder - b.sortOrder || a.id.localeCompare(b.id))
+      .sort(compareManualOrder)
       .map((row) => ({ title: row.title, url: row.url })),
   ).rows;
 }
