@@ -241,9 +241,9 @@ export function createOrganizationRepository(
           await requireOwnedRecord(database.tags, id, spaceId, 'tag');
           const now = Date.now();
           await database.bookmarks
-            .where('spaceId')
-            .equals(spaceId)
-            .filter((bookmark) => bookmark.tags.includes(id))
+            .where('tags')
+            .equals(id)
+            .filter((bookmark) => bookmark.spaceId === spaceId)
             .modify((bookmark) => {
               bookmark.tags = bookmark.tags.filter((tagId) => tagId !== id);
               bookmark.updatedAt = now;
