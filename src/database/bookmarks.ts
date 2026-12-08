@@ -2,6 +2,7 @@ import { suggestBookmarkFolders, suggestBookmarkTags } from './tag-suggestions';
 import {
   assertBookmarkMediaBudget,
   validateBookmarkMedia,
+  deletedBookmark,
 } from './bookmark-media';
 import { moveBefore } from './manual-order';
 import { createLibraryPreferencesRepository } from './library-preferences';
@@ -248,22 +249,24 @@ export function createBookmarkRepository(
               await requireOwnedRecord(database.tags, id, spaceId, 'tag');
           const now = Date.now();
           await database.bookmarks.bulkPut(
-            bookmarks.map((bookmark) => ({
-              ...bookmark,
-              updatedAt: now,
-              ...(action.kind === 'delete'
-                ? { deletedAt: now, favicon: undefined, image: undefined }
-                : action.kind === 'move'
-                  ? { folderId: action.folderId || undefined }
-                  : {
-                      tags:
-                        action.mode === 'add'
-                          ? [...new Set([...bookmark.tags, ...action.tags])]
-                          : bookmark.tags.filter(
-                              (id) => !action.tags.includes(id),
-                            ),
-                    }),
-            })),
+            bookmarks.map((bookmark) =>
+              action.kind === 'delete'
+                ? deletedBookmark(bookmark, now)
+                : {
+                    ...bookmark,
+                    updatedAt: now,
+                    ...(action.kind === 'move'
+                      ? { folderId: action.folderId || undefined }
+                      : {
+                          tags:
+                            action.mode === 'add'
+                              ? [...new Set([...bookmark.tags, ...action.tags])]
+                              : bookmark.tags.filter(
+                                  (id) => !action.tags.includes(id),
+                                ),
+                        }),
+                  },
+            ),
           );
           return bookmarks.length;
         },
@@ -321,14 +324,13 @@ export function createBookmarkRepository(
         database.bookmarks,
         async () => {
           await requireSpace(database, spaceId);
-          await requireOwnedRecord(database.bookmarks, id, spaceId, 'bookmark');
-          const now = Date.now();
-          await database.bookmarks.update(id, {
-            deletedAt: now,
-            favicon: undefined,
-            image: undefined,
-            updatedAt: now,
-          });
+          const bookmark = await requireOwnedRecord(
+            database.bookmarks,
+            id,
+            spaceId,
+            'bookmark',
+          );
+          await database.bookmarks.put(deletedBookmark(bookmark, Date.now()));
         },
       );
     },

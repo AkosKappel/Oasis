@@ -1,3 +1,4 @@
+import { deletedBookmark } from './bookmark-media';
 import { db, type OasisDatabase } from './schema';
 import { requireOwnedRecord, requireSpace } from './records';
 import type { Bookmark } from '@/types/entities';
@@ -86,13 +87,7 @@ export function createDuplicateRepository(
           }
           const now = Date.now();
           await database.bookmarks.bulkPut(
-            records.map((record) => ({
-              ...record,
-              deletedAt: now,
-              favicon: undefined,
-              image: undefined,
-              updatedAt: now,
-            })),
+            records.map((record) => deletedBookmark(record, now)),
           );
         },
       );

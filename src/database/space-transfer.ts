@@ -1,4 +1,4 @@
-import { assertBookmarkMediaBudget } from './bookmark-media';
+import { assertBookmarkMediaBudget, deletedBookmark } from './bookmark-media';
 import { db, type OasisDatabase } from './schema';
 import { requireOwnedRecord, requireSpace, activeInSpace } from './records';
 import type { Bookmark, Folder, Tag } from '@/types/entities';
@@ -229,13 +229,7 @@ export function createSpaceTransferRepository(
         if (review.request.mode === 'move') {
           const now = Date.now();
           await database.bookmarks.bulkPut(
-            plan.source.map((record) => ({
-              ...record,
-              deletedAt: now,
-              favicon: undefined,
-              image: undefined,
-              updatedAt: now,
-            })),
+            plan.source.map((record) => deletedBookmark(record, now)),
           );
         }
         return plan.summary;

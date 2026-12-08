@@ -1,3 +1,4 @@
+import type { Bookmark } from '@/types/entities';
 const MAX_ICON_CHARACTERS = 32_000;
 const MAX_PREVIEW_CHARACTERS = 400_000;
 export const MAX_BOOKMARK_MEDIA_CHARACTERS = 4 * 1024 * 1024;
@@ -114,4 +115,15 @@ export function assertBookmarkMediaBudget(
     throw new Error(
       'Saved page images are full in this space. Remove saved images from bookmarks before adding more.',
     );
+}
+
+/** Deleting a bookmark releases its cached icon and preview so the trash does not keep using storage. */
+export function deletedBookmark(record: Bookmark, now: number): Bookmark {
+  return {
+    ...record,
+    deletedAt: now,
+    favicon: undefined,
+    image: undefined,
+    updatedAt: now,
+  };
 }
