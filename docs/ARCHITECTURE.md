@@ -88,7 +88,7 @@ Dexie v9 adds `dailyFocus`, indexed by space and local day. Its repository valid
 
 ## Home widgets
 
-Dexie v10 adds `homeWidgets` for clock and countdown records, validated by the repository with per-kind bounds. Visibility and soft deletion synchronize through live queries. Home uses its existing clock tick, IANA formatting and stored countdown instants; there is no network dependency or second timer loop.
+Dexie v10 adds `homeWidgets` for clock and countdown records, validated by the repository with per-kind bounds. Visibility and soft deletion synchronize through live queries. The clock, widgets and focus timer read a one-second `useNow` tick in their own components, so the rest of Home re-renders only when the date changes. Widgets use IANA formatting and stored countdown instants, with no network dependency.
 
 ## Focus sessions
 

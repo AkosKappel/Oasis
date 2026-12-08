@@ -1,3 +1,4 @@
+import { useNow } from '@/lib/use-now';
 import { NoteEditor } from '@/features/widgets/note-editor';
 import { TaskListDialog } from '@/features/widgets/task-list';
 import type { HomeWidget } from '@/database/home-widgets';
@@ -108,7 +109,18 @@ export function Home({
   const { session, error: focusError } = useFocusSession();
   const { data: quotes } = useQuotes();
   const { data: albums } = useAlbums();
-  const [today, setToday] = useState(() => localDay(new Date()));
+  // Daily picks change only with the date, so Home does not re-render every second.
+  const [day, setDay] = useState(() => new Date());
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      const next = new Date();
+      setDay((current) =>
+        localDay(current) === localDay(next) ? current : next,
+      );
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+  const today = localDay(day);
   const providers = useContentProviders(today);
   const [loadedPicture, setLoadedPicture] = useState<string>();
   useEffect(() => {
@@ -136,7 +148,7 @@ export function Home({
   const [nextChoices, setNextChoices] = useState<
     Partial<Record<ContentKind, { scope: string; id: string; seen: string[] }>>
   >({});
-  const [now, setNow] = useState(() => new Date());
+  const now = useNow(session?.state === 'running');
   const focusing =
     !!session &&
     session.state === 'running' &&
@@ -163,7 +175,7 @@ export function Home({
           albums.background.mixAllAlbums
             ? 'all-albums'
             : (albums.background.albumId ?? ''),
-          now,
+          day,
         )
       : albumImages.find((image) => image.id === albums?.background?.imageId);
   const defaultQuote =
@@ -172,7 +184,7 @@ export function Home({
           quoteItems,
           feedback.filter((record) => record.kind === 'quote'),
           quotes.settings.collectionId ?? '',
-          now,
+          day,
         )
       : undefined;
 
@@ -193,7 +205,7 @@ export function Home({
     ),
   };
   const imageScope = JSON.stringify([
-    localDay(now),
+    today,
     albums?.background?.albumId,
     albums?.background?.mixAllAlbums,
     albums?.background?.rotateDaily,
@@ -201,7 +213,7 @@ export function Home({
     albums?.background?.updatedAt,
   ]);
   const quoteScope = JSON.stringify([
-    localDay(now),
+    today,
     quotes?.settings?.collectionId,
     quotes?.settings?.updatedAt,
   ]);
@@ -231,7 +243,7 @@ export function Home({
       items,
       feedback.filter((record) => record.kind === kind),
       scope,
-      now,
+      day,
       current.id,
       seen,
     );
@@ -261,46 +273,13 @@ export function Home({
   ) =>
     items.some((item) => item.id !== currentId && !dislikes[kind].has(item.id));
   const { library, error } = useLibrary();
-  useEffect(() => {
-    const timer = window.setInterval(() => {
-      const next = new Date();
-      setNow(next);
-      setToday(localDay(next));
-    }, 1000);
-    return () => window.clearInterval(timer);
-  }, []);
   const favorites = library?.bookmarks
     .filter((bookmark) => bookmark.isFavorite)
     .slice(0, 6);
 
   const sections = {
     clock: (
-      <>
-        <div className="flex flex-col items-center">
-          {' '}
-          <time
-            dateTime={now.toISOString()}
-            className="text-[clamp(4rem,18vw,9rem)] leading-none font-extralight tracking-[-0.06em] tabular-nums"
-          >
-            {now.toLocaleTimeString(undefined, {
-              hour: '2-digit',
-              minute: '2-digit',
-              ...(appearance.clock === 'system'
-                ? {}
-                : { hour12: appearance.clock === '12' }),
-            })}
-          </time>
-          {appearance.showDate && (
-            <p className="mt-5 text-sm text-muted-foreground sm:text-base">
-              {now.toLocaleDateString(undefined, {
-                weekday: 'long',
-                month: 'long',
-                day: 'numeric',
-              })}
-            </p>
-          )}
-        </div>
-      </>
+      <HomeClock clock={appearance.clock} showDate={!!appearance.showDate} />
     ),
     search: (
       <>
@@ -346,10 +325,8 @@ export function Home({
     ),
     focus: (
       <>
-        {session && <FocusTimer session={session} now={now.getTime()} />}
-        {appearance.showDailyFocus && (
-          <DailyFocus key={localDay(now)} day={localDay(now)} />
-        )}
+        {session && <FocusTimer session={session} />}
+        {appearance.showDailyFocus && <DailyFocus key={today} day={today} />}
       </>
     ),
     favorites: (
@@ -386,7 +363,6 @@ export function Home({
     widgets: (
       <>
         <HomeWidgets
-          now={now}
           clock={appearance.clock}
           onEditNote={setNote}
           onManageTasks={setTaskList}
@@ -395,7 +371,7 @@ export function Home({
     ),
     weather: (
       <>
-        <WeatherWidget now={now} />
+        <WeatherWidget />
       </>
     ),
     desktop: library && (
@@ -503,7 +479,7 @@ export function Home({
           aria-label="Focus mode"
           className="mx-auto flex w-full flex-1 items-center justify-center"
         >
-          <FocusTimer session={session} now={now.getTime()} />
+          <FocusTimer session={session} />
         </section>
       ) : (
         <>
@@ -665,5 +641,37 @@ export function Home({
         />
       )}
     </main>
+  );
+}
+function HomeClock({
+  clock,
+  showDate,
+}: {
+  clock: Appearance['clock'];
+  showDate: boolean;
+}) {
+  const now = useNow();
+  return (
+    <div className="flex flex-col items-center">
+      <time
+        dateTime={now.toISOString()}
+        className="text-[clamp(4rem,18vw,9rem)] leading-none font-extralight tracking-[-0.06em] tabular-nums"
+      >
+        {now.toLocaleTimeString(undefined, {
+          hour: '2-digit',
+          minute: '2-digit',
+          ...(clock === 'system' ? {} : { hour12: clock === '12' }),
+        })}
+      </time>
+      {showDate && (
+        <p className="mt-5 text-sm text-muted-foreground sm:text-base">
+          {now.toLocaleDateString(undefined, {
+            weekday: 'long',
+            month: 'long',
+            day: 'numeric',
+          })}
+        </p>
+      )}
+    </div>
   );
 }

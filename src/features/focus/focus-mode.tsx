@@ -1,3 +1,4 @@
+import { useNow } from '@/lib/use-now';
 import { useSpaceRepositories } from '@/features/spaces/space-context';
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
@@ -177,13 +178,8 @@ export function FocusModeDialog({ onClose }: { onClose: () => void }) {
     </dialog>
   );
 }
-export function FocusTimer({
-  session,
-  now,
-}: {
-  session: FocusSession;
-  now: number;
-}) {
+export function FocusTimer({ session }: { session: FocusSession }) {
+  const now = useNow().getTime();
   const { personalFocusSession } = useSpaceRepositories();
   const [busy, setBusy] = useState(false),
     [error, setError] = useState<string>();

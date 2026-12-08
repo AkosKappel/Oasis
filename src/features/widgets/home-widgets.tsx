@@ -1,20 +1,20 @@
+import { useNow } from '@/lib/use-now';
 import { Pencil } from 'lucide-react';
 import { TaskListPreview } from './task-list';
 import { countdownText, type HomeWidget } from '@/database/home-widgets';
 import { useHomeWidgets } from './use-home-widgets';
 import type { Appearance } from '@/database/appearance';
 export function HomeWidgets({
-  now,
   clock,
   onManageTasks,
   onEditNote,
 }: {
-  now: Date;
   clock: Appearance['clock'];
   onEditNote: (widget: Extract<HomeWidget, { kind: 'note' }>) => void;
   onManageTasks: (widget: HomeWidget) => void;
 }) {
   const { widgets, error } = useHomeWidgets();
+  const now = useNow();
   const visible = widgets.filter((item) => item.visible);
   if (!visible.length && !error) return null;
   return (

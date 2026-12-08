@@ -1,3 +1,4 @@
+import { useNow } from '@/lib/use-now';
 import { useSpaceRepositories } from '@/features/spaces/space-context';
 import { useEffect, useState } from 'react';
 import {
@@ -10,7 +11,8 @@ import { reportStorageError } from '@/database/storage-health';
 import { useWeather } from './use-weather';
 import { refreshWeather } from './weather-service';
 import { weatherDescription } from './weather-api';
-export function WeatherWidget({ now }: { now: Date }) {
+export function WeatherWidget() {
+  const now = useNow();
   const { personalWeather } = useSpaceRepositories();
   const { settings, error: loadError } = useWeather();
   const [busy, setBusy] = useState(false),
