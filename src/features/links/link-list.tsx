@@ -16,7 +16,7 @@ import { TrackedBookmarkLink } from '@/features/bookmarks/tracked-bookmark-link'
 
 export const LINK_DRAG_TYPE = 'application/x-oasis-home-link';
 
-export interface LinkActions {
+interface LinkActions {
   onEdit?: (bookmark: Bookmark) => void;
   onDelete?: (bookmark: Bookmark) => void;
   onFavorite?: (bookmark: Bookmark) => void;

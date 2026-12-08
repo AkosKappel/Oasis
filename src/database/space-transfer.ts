@@ -2,13 +2,13 @@ import { assertBookmarkMediaBudget } from './bookmark-media';
 import { db, type OasisDatabase } from './schema';
 import { requireOwnedRecord, requireSpace } from './records';
 import type { Bookmark, Folder, Tag } from '@/types/entities';
-export interface TransferRequest {
+interface TransferRequest {
   ids: string[];
   target: string;
   mode: 'copy' | 'move';
   seed: string;
 }
-export interface TransferSummary {
+interface TransferSummary {
   bookmarks: number;
   newFolders: number;
   reusedFolders: number;

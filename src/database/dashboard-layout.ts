@@ -12,7 +12,7 @@ export const HOME_SECTIONS = {
   quote: 'Quote',
   desktop: 'Links desktop',
 } as const;
-export type HomeSection = keyof typeof HOME_SECTIONS;
+type HomeSection = keyof typeof HOME_SECTIONS;
 const ADDED_SECTIONS: HomeSection[] = ['desktop'];
 export interface DashboardItem {
   id: HomeSection;

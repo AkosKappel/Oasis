@@ -4,7 +4,7 @@ export interface TagSuggestion {
   uses: number;
   bookmarks: number;
 }
-export function suggestionHostname(value: string): string | undefined {
+function suggestionHostname(value: string): string | undefined {
   try {
     const url = new URL(value.trim());
     if (

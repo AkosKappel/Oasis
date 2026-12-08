@@ -124,5 +124,3 @@ export function createLibraryPreferencesRepository(
     },
   };
 }
-export const personalLibraryPreferences =
-  createLibraryPreferencesRepository('default');

@@ -218,4 +218,3 @@ export function createFocusSessionRepository(
     },
   };
 }
-export const personalFocusSession = createFocusSessionRepository('default');

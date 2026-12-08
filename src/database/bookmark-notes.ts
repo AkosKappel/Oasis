@@ -42,4 +42,3 @@ export function createBookmarkNotesRepository(
     },
   };
 }
-export const personalBookmarkNotes = createBookmarkNotesRepository('default');

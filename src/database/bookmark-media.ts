@@ -1,7 +1,7 @@
-export const MAX_ICON_CHARACTERS = 32_000;
-export const MAX_PREVIEW_CHARACTERS = 400_000;
+const MAX_ICON_CHARACTERS = 32_000;
+const MAX_PREVIEW_CHARACTERS = 400_000;
 export const MAX_BOOKMARK_MEDIA_CHARACTERS = 4 * 1024 * 1024;
-export function rasterDimensions(
+function rasterDimensions(
   bytes: Uint8Array,
 ): { width: number; height: number } | undefined {
   if (
@@ -91,7 +91,7 @@ export function validateBookmarkMedia(
   return result;
 }
 type MediaRecord = { favicon?: string; image?: string };
-export function bookmarkMediaCharacters(records: MediaRecord[]) {
+function bookmarkMediaCharacters(records: MediaRecord[]) {
   return records.reduce(
     (total, record) =>
       total +

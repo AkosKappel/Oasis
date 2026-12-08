@@ -4,7 +4,7 @@ import { createLibraryPreferencesRepository } from './library-preferences';
 import { db, type OasisDatabase } from './schema';
 import { requireOwnedRecord, requireSpace, requireUniqueName } from './records';
 
-export interface TagInput {
+interface TagInput {
   name: string;
   color: string;
 }
@@ -257,5 +257,3 @@ export function createOrganizationRepository(
     },
   };
 }
-
-export const personalOrganization = createOrganizationRepository('default');

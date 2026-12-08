@@ -4,7 +4,7 @@ import type { RecordMetadata } from '@/types/entities';
 
 export type ProviderKind = 'picture' | 'quote';
 
-export interface DailyPicture {
+interface DailyPicture {
   day: string;
   title: string;
   url: string;
@@ -14,7 +14,7 @@ export interface DailyPicture {
   filePage: string;
 }
 
-export interface DailyQuote {
+interface DailyQuote {
   day: string;
   text: string;
   author: string;

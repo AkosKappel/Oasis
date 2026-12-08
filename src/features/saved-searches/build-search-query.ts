@@ -1,6 +1,6 @@
 import type { Folder, Tag } from '@/types/entities';
 import { folderPaths } from '@/features/organization/folder-tree';
-export interface QueryFilters {
+interface QueryFilters {
   text: string;
   domain: string;
   folderId: string;

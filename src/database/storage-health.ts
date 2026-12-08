@@ -1,6 +1,6 @@
 import type { OasisDatabase } from './schema';
-export type StorageIssueKind = 'quota' | 'unavailable' | 'blocked' | 'updated';
-export interface StorageHealth {
+type StorageIssueKind = 'quota' | 'unavailable' | 'blocked' | 'updated';
+interface StorageHealth {
   issue?: StorageIssueKind;
   retryVersion: number;
   retrying: boolean;

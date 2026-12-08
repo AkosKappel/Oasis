@@ -3,8 +3,8 @@ import { builtinAlbums, isBuiltinAlbum } from './builtin-albums';
 import { requireOwnedRecord, requireSpace, requireUniqueName } from './records';
 import type { AlbumImage, ImageAlbum } from '@/types/entities';
 
-export const MAX_ALBUM_BYTES = 30 * 1024 * 1024;
-export const MAX_ALBUM_IMAGES = 100;
+const MAX_ALBUM_BYTES = 30 * 1024 * 1024;
+const MAX_ALBUM_IMAGES = 100;
 export interface PreparedImage {
   name: string;
   dataUrl: string;
@@ -422,4 +422,3 @@ export function createAlbumRepository(
     },
   };
 }
-export const personalAlbums = createAlbumRepository('default');

@@ -1,9 +1,9 @@
 import { browser } from 'wxt/browser';
-import { personalWeather } from '@/database/weather';
+import type { createWeatherRepository } from '@/database/weather';
 import { fetchForecast, WEATHER_ORIGINS } from './weather-api';
 export async function refreshWeather(
-  force = false,
-  repository = personalWeather,
+  force: boolean,
+  repository: ReturnType<typeof createWeatherRepository>,
 ) {
   if (!(await browser.permissions.contains({ origins: WEATHER_ORIGINS })))
     throw new Error('Allow weather access in Widgets to refresh.');

@@ -1,11 +1,11 @@
 import type { Bookmark } from '@/types/entities';
 export const MAX_CHECK_LINKS = 50;
-export const MAX_CHECK_PREVIEW = 200;
+const MAX_CHECK_PREVIEW = 200;
 export interface CheckLink {
   title: string;
   url: string;
 }
-export type LinkCheckKind =
+type LinkCheckKind =
   | 'responded'
   | 'not-found'
   | 'restricted'

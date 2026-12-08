@@ -189,4 +189,3 @@ export function createHomeWidgetRepository(
     },
   };
 }
-export const personalHomeWidgets = createHomeWidgetRepository('default');

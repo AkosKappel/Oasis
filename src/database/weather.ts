@@ -240,4 +240,3 @@ export function createWeatherRepository(
     },
   };
 }
-export const personalWeather = createWeatherRepository('default');

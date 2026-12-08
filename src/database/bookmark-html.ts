@@ -8,12 +8,12 @@ import type { Bookmark, Folder } from '@/types/entities';
 export const MAX_HTML_BYTES = 10 * 1024 * 1024;
 export const MAX_HTML_ITEMS = 10_000;
 export const MAX_HTML_DEPTH = 32;
-export interface HtmlFolder {
+interface HtmlFolder {
   name: string;
   parent?: number;
   createdAt?: number;
 }
-export interface HtmlBookmark {
+interface HtmlBookmark {
   input: BookmarkInput;
   folder?: number;
   createdAt?: number;
@@ -271,4 +271,3 @@ export function createBookmarkHtmlRepository(
     },
   };
 }
-export const personalBookmarkHtml = createBookmarkHtmlRepository();

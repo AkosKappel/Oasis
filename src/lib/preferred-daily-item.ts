@@ -1,6 +1,6 @@
 import type { ContentFeedback } from '@/database/content-feedback';
 import { localDay } from '@/database/daily-focus';
-export interface RotationItem {
+interface RotationItem {
   id: string;
   group: string;
 }

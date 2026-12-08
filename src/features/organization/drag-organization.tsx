@@ -2,8 +2,8 @@ import { useState, type DragEvent } from 'react';
 import { Button } from '@/components/ui/button';
 import type { Folder } from '@/types/entities';
 import { folderOptions } from './folder-tree';
-export const ORGANIZATION_DRAG_TYPE = 'application/x-oasis-organization';
-export interface OrganizationDrag {
+const ORGANIZATION_DRAG_TYPE = 'application/x-oasis-organization';
+interface OrganizationDrag {
   kind: 'bookmark' | 'folder';
   id: string;
   spaceId: string;

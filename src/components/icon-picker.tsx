@@ -3,7 +3,7 @@ import { ChevronDown } from 'lucide-react';
 
 /** A fixed set keeps icons legible everywhere, including inside native select options. */
 /** Each icon has a name and extra search words. */
-export const ICON_CHOICES: readonly (readonly [string, string, string])[] = [
+const ICON_CHOICES: readonly (readonly [string, string, string])[] = [
   ['📁', 'Folder', 'directory files'],
   ['⭐', 'Star', 'favorite important'],
   ['❤️', 'Heart', 'love like favorite'],

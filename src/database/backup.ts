@@ -318,5 +318,3 @@ export function createBackupRepository(
     },
   };
 }
-
-export const personalBackup = createBackupRepository();

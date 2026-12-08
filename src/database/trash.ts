@@ -1,7 +1,7 @@
 import { db, type OasisDatabase } from './schema';
 import { requireSpace } from './records';
 import { validateWidget } from './home-widgets';
-export type TrashKind = 'bookmark' | 'widget' | 'task';
+type TrashKind = 'bookmark' | 'widget' | 'task';
 export interface TrashItem {
   id: string;
   kind: TrashKind;

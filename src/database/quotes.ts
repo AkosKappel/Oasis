@@ -1,7 +1,7 @@
 import { db, type OasisDatabase } from './schema';
 import { requireOwnedRecord, requireSpace, requireUniqueName } from './records';
 import type { Quote, QuoteCollection } from '@/types/entities';
-export interface QuoteInput {
+interface QuoteInput {
   text: string;
   author: string;
 }
@@ -373,4 +373,3 @@ export function createQuoteRepository(
     },
   };
 }
-export const personalQuotes = createQuoteRepository('default');

@@ -3,7 +3,7 @@ import { requireSpace } from './records';
 import type { RecordMetadata } from '@/types/entities';
 
 export const MAX_PAGE_TEXT = 100_000;
-export const MAX_HIGHLIGHTS = 200;
+const MAX_HIGHLIGHTS = 200;
 export const MAX_HIGHLIGHT_NOTE = 1000;
 
 export interface PageHighlight {

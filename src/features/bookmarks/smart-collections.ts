@@ -8,7 +8,7 @@ export type SmartCollection =
   | 'recently-opened'
   | 'frequently-opened'
   | 'not-opened';
-export const NOT_OPENED_DAYS = 90;
+const NOT_OPENED_DAYS = 90;
 export function smartCollection(
   bookmarks: Bookmark[],
   collection: SmartCollection,

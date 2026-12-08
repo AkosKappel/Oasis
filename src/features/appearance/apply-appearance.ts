@@ -27,7 +27,7 @@ export function appearanceColors(appearance: Appearance, dark: boolean) {
   };
 }
 // System font stacks only: nothing is downloaded and every platform has a match.
-export const fontStacks = {
+const fontStacks = {
   system: 'system-ui, sans-serif',
   serif: "Charter, 'Bitstream Charter', 'Sitka Text', Cambria, Georgia, serif",
   rounded:

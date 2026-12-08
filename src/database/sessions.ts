@@ -6,7 +6,7 @@ import {
   type SessionTab,
 } from '@/features/sessions/session-tabs';
 
-export type SessionDestination = { folderId: string } | { name: string };
+type SessionDestination = { folderId: string } | { name: string };
 export function createSessionRepository(
   spaceId: string,
   database: OasisDatabase = db,

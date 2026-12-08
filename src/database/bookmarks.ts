@@ -347,5 +347,3 @@ export function createBookmarkRepository(
     },
   };
 }
-
-export const personalBookmarks = createBookmarkRepository('default');

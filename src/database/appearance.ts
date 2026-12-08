@@ -193,4 +193,3 @@ export function createAppearanceRepository(
     },
   };
 }
-export const personalAppearance = createAppearanceRepository('default');

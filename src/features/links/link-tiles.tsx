@@ -14,7 +14,7 @@ import { TrackedBookmarkLink } from '@/features/bookmarks/tracked-bookmark-link'
 import type { LinkFolderNode } from './link-groups';
 import { LINK_DRAG_TYPE } from './link-list';
 
-export interface TileSection {
+interface TileSection {
   id: 'favorites' | 'recent' | 'frequent';
   name: string;
   bookmarks: Bookmark[];
