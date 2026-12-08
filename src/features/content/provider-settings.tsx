@@ -1,12 +1,8 @@
-import { useEffect, useState } from 'react';
-import { liveQuery } from 'dexie';
+import { useLiveData } from '@/features/storage/use-live-data';
+import { useState } from 'react';
 import { browser } from 'wxt/browser';
 import { Button } from '@/components/ui/button';
-import {
-  QUOTE_ORIGIN,
-  type ContentProviders,
-  type ProviderKind,
-} from '@/database/content-providers';
+import { QUOTE_ORIGIN, type ProviderKind } from '@/database/content-providers';
 import { reportStorageError } from '@/database/storage-health';
 import { useSpaceRepositories } from '@/features/spaces/space-context';
 
@@ -27,20 +23,14 @@ const copy = {
 
 export function ProviderSettings({ kind }: { kind: ProviderKind }) {
   const { contentProviders } = useSpaceRepositories();
-  const [settings, setSettings] = useState<ContentProviders>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
   const [message, setMessage] = useState('');
-  useEffect(() => {
-    const subscription = liveQuery(() => contentProviders.get()).subscribe({
-      next: setSettings,
-      error: (cause) => {
-        reportStorageError(cause, true);
-        setError('Content settings could not be loaded. Use Retry storage.');
-      },
-    });
-    return () => subscription.unsubscribe();
-  }, [contentProviders]);
+  const { data: settings, error: loadError } = useLiveData(
+    () => contentProviders.get(),
+    [contentProviders],
+    'Content settings could not be loaded. Use Retry storage.',
+  );
   async function change(enabled: boolean) {
     if (busy) return;
     setBusy(true);
@@ -96,9 +86,9 @@ export function ProviderSettings({ kind }: { kind: ProviderKind }) {
         </Button>
         <span className="text-sm">{enabled ? 'On' : 'Off'}</span>
       </div>
-      {error && (
+      {(error || loadError) && (
         <p role="alert" className="mt-2 text-sm text-danger">
-          {error}
+          {error || loadError}
         </p>
       )}
       {message && (

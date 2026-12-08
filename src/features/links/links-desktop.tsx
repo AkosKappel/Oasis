@@ -1,5 +1,5 @@
+import { useLiveData } from '@/features/storage/use-live-data';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { liveQuery } from 'dexie';
 import {
   ArrowDown,
   ArrowLeft,
@@ -52,22 +52,16 @@ export function LinksDesktop({
   const { desktop } = useSpaceRepositories();
   const { preferences } = useLibraryPreferences();
   const wide = useWideScreen();
-  const [items, setItems] = useState<DesktopItem[]>();
   const [arranging, setArranging] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
   const [query, setQuery] = useState('');
   const [openFolder, setOpenFolder] = useState<string>();
-  useEffect(() => {
-    const subscription = liveQuery(() => desktop.list()).subscribe({
-      next: setItems,
-      error: (cause) => {
-        reportStorageError(cause, true);
-        setError('The desktop could not be loaded. Use Retry storage.');
-      },
-    });
-    return () => subscription.unsubscribe();
-  }, [desktop]);
+  const { data: items, error: loadError } = useLiveData(
+    () => desktop.list(),
+    [desktop],
+    'The desktop could not be loaded. Use Retry storage.',
+  );
   const bookmarkMap = useMemo(
     () => new Map(bookmarks.map((bookmark) => [bookmark.id, bookmark])),
     [bookmarks],
@@ -309,9 +303,9 @@ export function LinksDesktop({
           )}
         </div>
       )}
-      {error && (
+      {(error || loadError) && (
         <p role="alert" className="mb-2 text-sm">
-          {error}
+          {error || loadError}
         </p>
       )}
       {wide ? (

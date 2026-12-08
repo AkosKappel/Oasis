@@ -16,6 +16,12 @@ export default tseslint.config(
   {
     files: ['**/*.{ts,tsx}'],
     plugins: { 'react-hooks': hooks },
-    rules: hooks.configs.recommended.rules,
+    rules: {
+      ...hooks.configs.recommended.rules,
+      'react-hooks/exhaustive-deps': [
+        'warn',
+        { additionalHooks: '^useLiveData$' },
+      ],
+    },
   },
 );

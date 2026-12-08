@@ -1,26 +1,13 @@
 import { useSpaceRepositories } from '@/features/spaces/space-context';
-import { useEffect, useState } from 'react';
-import { liveQuery } from 'dexie';
-import { type HomeWidget } from '@/database/home-widgets';
-import { reportStorageError } from '@/database/storage-health';
-import { useStorageHealth } from '@/features/storage/use-storage-health';
+import { useLiveData } from '@/features/storage/use-live-data';
+import type { HomeWidget } from '@/database/home-widgets';
+const NO_WIDGETS: HomeWidget[] = [];
 export function useHomeWidgets() {
   const { personalHomeWidgets } = useSpaceRepositories();
-  const { retryVersion } = useStorageHealth();
-  const [widgets, setWidgets] = useState<HomeWidget[]>([]);
-  const [error, setError] = useState<string>();
-  useEffect(() => {
-    const sub = liveQuery(() => personalHomeWidgets.list()).subscribe({
-      next: (value) => {
-        setWidgets(value);
-        setError(undefined);
-      },
-      error: (cause) => {
-        reportStorageError(cause, true);
-        setError('Widgets could not be loaded. Use Retry storage.');
-      },
-    });
-    return () => sub.unsubscribe();
-  }, [retryVersion, personalHomeWidgets]);
+  const { data: widgets = NO_WIDGETS, error } = useLiveData(
+    () => personalHomeWidgets.list(),
+    [personalHomeWidgets],
+    'Widgets could not be loaded. Use Retry storage.',
+  );
   return { widgets, error };
 }

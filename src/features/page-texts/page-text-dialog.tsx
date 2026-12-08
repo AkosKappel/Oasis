@@ -1,5 +1,5 @@
+import { useLiveData } from '@/features/storage/use-live-data';
 import { useEffect, useRef, useState } from 'react';
-import { liveQuery } from 'dexie';
 import { Button } from '@/components/ui/button';
 import type { Bookmark } from '@/types/entities';
 import {
@@ -56,7 +56,6 @@ export function PageTextDialog({
   const { pageTexts } = useSpaceRepositories();
   const ref = useRef<HTMLDialogElement>(null),
     previous = useRef(document.activeElement);
-  const [record, setRecord] = useState<PageText | null>();
   const [phrase, setPhrase] = useState('');
   const [note, setNote] = useState('');
   const [notes, setNotes] = useState<Record<string, string>>({});
@@ -71,16 +70,12 @@ export function PageTextDialog({
         focused.focus();
     };
   }, []);
-  useEffect(() => {
-    const subscription = liveQuery(() => pageTexts.get(bookmark.id)).subscribe({
-      next: (value) => setRecord(value ?? null),
-      error: (cause) => {
-        reportStorageError(cause, true);
-        setError('The page text could not be loaded. Use Retry storage.');
-      },
-    });
-    return () => subscription.unsubscribe();
-  }, [pageTexts, bookmark.id]);
+  // null means loaded without a saved text; undefined means still loading.
+  const { data: record, error: loadError } = useLiveData(
+    async () => (await pageTexts.get(bookmark.id)) ?? null,
+    [pageTexts, bookmark.id],
+    'The page text could not be loaded. Use Retry storage.',
+  );
   async function act(action: () => Promise<void>, done: string) {
     if (busy) return;
     setBusy(true);
@@ -330,9 +325,9 @@ export function PageTextDialog({
           </div>
         </>
       )}
-      {error && (
+      {(error || loadError) && (
         <p role="alert" className="mt-4 text-sm text-danger">
-          {error}
+          {error || loadError}
         </p>
       )}
       <p role="status" className="mt-2 text-sm">

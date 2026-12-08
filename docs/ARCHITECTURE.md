@@ -76,7 +76,7 @@ Context-menu and keyboard actions open `capture.html`; its request fragment is p
 
 ## Storage recovery
 
-`storage-health.ts` exposes an in-memory external store for recognized storage failures and a retry generation. Library, appearance, media, quote and view-preference live queries retain cached snapshots and resubscribe after retry. Database blocked/version-change events provide specific guidance. The recovery UI offers connection retry, separate Library/backups and image management; it never deletes or replaces saved data.
+`storage-health.ts` exposes an in-memory external store for recognized storage failures and a retry generation. Live queries keep their cached snapshot and resubscribe after retry; most go through the shared `useLiveData` hook. Database blocked/version-change events provide specific guidance. The recovery UI offers connection retry, separate Library/backups and image management; it never deletes or replaces saved data.
 
 ## Built-in albums
 

@@ -1,3 +1,4 @@
+import { useLiveData } from '@/features/storage/use-live-data';
 import { LinkCheckDialog } from '@/features/link-checks/link-check-dialog';
 import { relatedBookmarks } from './related-bookmarks';
 import { savableUrl } from '@/features/search/command-palette';
@@ -35,7 +36,6 @@ import { type LibraryPreferences } from '@/database/library-preferences';
 import { folderPaths } from '@/features/organization/folder-tree';
 import { BookmarkCard } from './bookmark-card';
 import { useEffect, useMemo, useState } from 'react';
-import { liveQuery } from 'dexie';
 import {
   Settings2,
   MoreHorizontal,
@@ -54,6 +54,7 @@ import { filterBookmarks } from './filter-bookmarks';
 import { OrganizationManager } from '@/features/organization/organization-manager';
 import { OrganizationFilters } from '@/features/organization/organization-filters';
 
+const NO_SAVED_TEXTS = new Set<string>();
 export function BookmarkLibrary({
   initialQuery = '',
   initialAddUrl,
@@ -103,7 +104,6 @@ export function BookmarkLibrary({
   const [notesFor, setNotesFor] = useState<Bookmark>();
   const [linkCheckOpen, setLinkCheckOpen] = useState(false);
   const [pageTextFor, setPageTextFor] = useState<Bookmark>();
-  const [savedTexts, setSavedTexts] = useState<Set<string>>(new Set());
   const [textSearch, setTextSearch] = useState({
     query: '',
     ids: new Set<string>(),
@@ -187,13 +187,11 @@ export function BookmarkLibrary({
     collection,
     textMatches,
   ]);
-  useEffect(() => {
-    const subscription = liveQuery(() => pageTexts.savedIds()).subscribe({
-      next: setSavedTexts,
-      error: (cause) => reportStorageError(cause, true),
-    });
-    return () => subscription.unsubscribe();
-  }, [pageTexts]);
+  const { data: savedTexts = NO_SAVED_TEXTS } = useLiveData(
+    () => pageTexts.savedIds(),
+    [pageTexts],
+    'Saved page texts could not be loaded. Use Retry storage.',
+  );
   useEffect(() => {
     if (!textQuery || !savedTexts.size) return;
     let active = true;

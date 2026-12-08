@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { liveQuery } from 'dexie';
+import { useLiveData } from '@/features/storage/use-live-data';
+import { useEffect } from 'react';
 import { browser } from 'wxt/browser';
 import {
   parsePicture,
@@ -7,9 +7,7 @@ import {
   PICTURE_FEED,
   QUOTE_FEED,
   QUOTE_ORIGIN,
-  type ContentProviders,
 } from '@/database/content-providers';
-import { reportStorageError } from '@/database/storage-health';
 import { useSpaceRepositories } from '@/features/spaces/space-context';
 
 async function getJson(url: string, headers: Record<string, string> = {}) {
@@ -26,14 +24,11 @@ async function getJson(url: string, headers: Record<string, string> = {}) {
 /** Today's provider items for Home. Fetches at most once per source and day. */
 export function useContentProviders(day: string) {
   const { contentProviders } = useSpaceRepositories();
-  const [settings, setSettings] = useState<ContentProviders>();
-  useEffect(() => {
-    const subscription = liveQuery(() => contentProviders.get()).subscribe({
-      next: setSettings,
-      error: (cause) => reportStorageError(cause, true),
-    });
-    return () => subscription.unsubscribe();
-  }, [contentProviders]);
+  const { data: settings } = useLiveData(
+    () => contentProviders.get(),
+    [contentProviders],
+    'Content settings could not be loaded. Use Retry storage.',
+  );
   const wantPicture = !!settings?.picture && settings.dailyPicture?.day !== day;
   const wantQuote = !!settings?.quote && settings.dailyQuote?.day !== day;
   useEffect(() => {
