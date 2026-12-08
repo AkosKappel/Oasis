@@ -1,5 +1,5 @@
 import { db, type OasisDatabase } from './schema';
-import { requireSpace } from './records';
+import { requireSpace, findSpaceRecord } from './records';
 import type { RecordMetadata } from '@/types/entities';
 export const HOME_SECTIONS = {
   clock: 'Clock and date',
@@ -64,12 +64,12 @@ export function createDashboardLayoutRepository(
 ) {
   const id = `${spaceId}:layout`;
   async function existing() {
-    const record = await database.dashboardLayouts.get(id);
-    if (
-      record &&
-      (record.spaceId !== spaceId || record.deletedAt !== undefined)
-    )
-      throw new Error('Home layout is unavailable.');
+    const record = await findSpaceRecord(
+      database.dashboardLayouts,
+      id,
+      spaceId,
+      'Home layout is unavailable.',
+    );
     return record;
   }
   return {

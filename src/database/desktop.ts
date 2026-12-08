@@ -1,5 +1,5 @@
 import { db, type OasisDatabase } from './schema';
-import { requireSpace, activeInSpace } from './records';
+import { requireSpace, activeInSpace, requireOwnedRecord } from './records';
 import type { RecordMetadata } from '@/types/entities';
 
 export const DESKTOP_COLUMNS = 8;
@@ -76,15 +76,12 @@ export function createDesktopRepository(
       if (kind !== 'bookmark' && kind !== 'folder')
         throw new Error('Choose a link or folder for the desktop.');
       return write(async () => {
-        const target = await (
-          kind === 'bookmark' ? database.bookmarks : database.folders
-        ).get(targetId);
-        if (
-          !target ||
-          target.spaceId !== spaceId ||
-          target.deletedAt !== undefined
-        )
-          throw new Error('This link or folder is no longer available.');
+        await requireOwnedRecord<RecordMetadata & { spaceId: string }>(
+          kind === 'bookmark' ? database.bookmarks : database.folders,
+          targetId,
+          spaceId,
+          'link or folder',
+        );
         const items = await active();
         if (items.some((item) => item.targetId === targetId))
           throw new Error('This item is already on the desktop.');

@@ -5,6 +5,7 @@ import {
   requireUniqueName,
   activeInSpace,
   newArchiveRecords,
+  findSpaceRecord,
 } from './records';
 import type { Quote, QuoteCollection } from '@/types/entities';
 interface QuoteInput {
@@ -104,9 +105,12 @@ export function createQuoteRepository(
     return { collections, quotes };
   }
   async function settings() {
-    const value = await database.quoteSettings.get(settingsId);
-    if (value && (value.spaceId !== spaceId || value.deletedAt !== undefined))
-      throw new Error('Quote settings are unavailable.');
+    const value = await findSpaceRecord(
+      database.quoteSettings,
+      settingsId,
+      spaceId,
+      'Quote settings are unavailable.',
+    );
     return value;
   }
   return {

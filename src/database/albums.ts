@@ -6,6 +6,7 @@ import {
   requireUniqueName,
   activeInSpace,
   newArchiveRecords,
+  findSpaceRecord,
 } from './records';
 import type { AlbumImage, ImageAlbum } from '@/types/entities';
 
@@ -132,12 +133,12 @@ export function createAlbumRepository(
     return { albums, images };
   }
   async function background() {
-    const existing = await database.backgrounds.get(backgroundId);
-    if (
-      existing &&
-      (existing.spaceId !== spaceId || existing.deletedAt !== undefined)
-    )
-      throw new Error('Background settings are unavailable.');
+    const existing = await findSpaceRecord(
+      database.backgrounds,
+      backgroundId,
+      spaceId,
+      'Background settings are unavailable.',
+    );
     return existing;
   }
   return {

@@ -1,5 +1,10 @@
 import { db, type OasisDatabase } from './schema';
-import { requireOwnedRecord, requireSpace, activeInSpace } from './records';
+import {
+  requireOwnedRecord,
+  requireSpace,
+  activeInSpace,
+  findSpaceRecord,
+} from './records';
 
 export function createOpenHistoryRepository(
   spaceId: string,
@@ -14,15 +19,12 @@ export function createOpenHistoryRepository(
         database.libraryPreferences,
         async () => {
           await requireSpace(database, spaceId);
-          const preferences = await database.libraryPreferences.get(
+          const preferences = await findSpaceRecord(
+            database.libraryPreferences,
             `${spaceId}:library`,
+            spaceId,
+            'Library preferences are unavailable.',
           );
-          if (
-            preferences &&
-            (preferences.spaceId !== spaceId ||
-              preferences.deletedAt !== undefined)
-          )
-            throw new Error('Library preferences are unavailable.');
           if (!preferences?.trackOpens) return;
           const bookmark = await requireOwnedRecord(
             database.bookmarks,

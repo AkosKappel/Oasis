@@ -1,5 +1,5 @@
 import { db, type OasisDatabase } from './schema';
-import { requireSpace } from './records';
+import { requireSpace, findSpaceRecord } from './records';
 import type { RecordMetadata } from '@/types/entities';
 export interface WeatherLocation {
   label: string;
@@ -101,12 +101,12 @@ export function createWeatherRepository(
 ) {
   const id = `${spaceId}:weather`;
   async function current() {
-    const existing = await database.weatherSettings.get(id);
-    if (
-      existing &&
-      (existing.spaceId !== spaceId || existing.deletedAt !== undefined)
-    )
-      throw new Error('Weather settings are unavailable.');
+    const existing = await findSpaceRecord(
+      database.weatherSettings,
+      id,
+      spaceId,
+      'Weather settings are unavailable.',
+    );
     return existing;
   }
   return {

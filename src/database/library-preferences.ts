@@ -1,5 +1,5 @@
 import { db, type OasisDatabase } from './schema';
-import { requireSpace } from './records';
+import { requireSpace, findSpaceRecord } from './records';
 import type { RecordMetadata } from '@/types/entities';
 export interface LibraryPreferences {
   folderOrder?: 'name' | 'manual';
@@ -65,9 +65,12 @@ export function createLibraryPreferencesRepository(
 ) {
   const id = `${spaceId}:library`;
   async function existing() {
-    const value = await database.libraryPreferences.get(id);
-    if (value && (value.spaceId !== spaceId || value.deletedAt !== undefined))
-      throw new Error('Library preferences are unavailable.');
+    const value = await findSpaceRecord(
+      database.libraryPreferences,
+      id,
+      spaceId,
+      'Library preferences are unavailable.',
+    );
     return value;
   }
   return {

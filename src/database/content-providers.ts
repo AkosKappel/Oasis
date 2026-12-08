@@ -1,5 +1,5 @@
 import { db, type OasisDatabase } from './schema';
-import { requireSpace } from './records';
+import { requireSpace, findSpaceRecord } from './records';
 import type { RecordMetadata } from '@/types/entities';
 
 export type ProviderKind = 'picture' | 'quote';
@@ -122,12 +122,12 @@ export function createContentProviderRepository(
 ) {
   const id = `${spaceId}:providers`;
   async function existing() {
-    const record = await database.contentProviders.get(id);
-    if (
-      record &&
-      (record.spaceId !== spaceId || record.deletedAt !== undefined)
-    )
-      throw new Error('Content settings are unavailable.');
+    const record = await findSpaceRecord(
+      database.contentProviders,
+      id,
+      spaceId,
+      'Content settings are unavailable.',
+    );
     return record;
   }
   function write(change: (record: ContentProviders) => ContentProviders) {

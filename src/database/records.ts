@@ -80,3 +80,18 @@ export async function newArchiveRecords<
     return false;
   });
 }
+
+/** Reads a per-space record that may not exist yet; throws when the ID belongs to another space or a deleted record. */
+export async function findSpaceRecord<
+  T extends RecordMetadata & { spaceId: string },
+>(
+  table: Pick<Table<T, string>, 'get'>,
+  id: string,
+  spaceId: string,
+  message: string,
+): Promise<T | undefined> {
+  const record = await table.get(id);
+  if (record && (record.spaceId !== spaceId || record.deletedAt !== undefined))
+    throw new Error(message);
+  return record;
+}

@@ -1,5 +1,5 @@
 import { db, type OasisDatabase } from './schema';
-import { requireSpace } from './records';
+import { requireSpace, findSpaceRecord } from './records';
 import type { RecordMetadata } from '@/types/entities';
 export interface FocusSession extends RecordMetadata {
   spaceId: string;
@@ -62,12 +62,12 @@ export function createFocusSessionRepository(
 ) {
   const id = `${spaceId}:focus-session`;
   async function current() {
-    const existing = await database.focusSessions.get(id);
-    if (
-      existing &&
-      (existing.spaceId !== spaceId || existing.deletedAt !== undefined)
-    )
-      throw new Error('This focus session is unavailable.');
+    const existing = await findSpaceRecord(
+      database.focusSessions,
+      id,
+      spaceId,
+      'This focus session is unavailable.',
+    );
     return existing;
   }
   return {

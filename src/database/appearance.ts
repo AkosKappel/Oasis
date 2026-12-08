@@ -1,7 +1,7 @@
 import { SEARCH_ENGINES, type SearchEngine } from '@/lib/search-engines';
 import { normalizeHex } from '@/lib/colors';
 import { db, type OasisDatabase } from './schema';
-import { requireSpace } from './records';
+import { requireSpace, findSpaceRecord } from './records';
 import type { RecordMetadata } from '@/types/entities';
 
 export interface Appearance {
@@ -151,14 +151,12 @@ export function createAppearanceRepository(
         database.preferences,
         async () => {
           await requireSpace(database, spaceId);
-          const existing = await database.preferences.get(
+          const existing = await findSpaceRecord(
+            database.preferences,
             `${spaceId}:appearance`,
+            spaceId,
+            'Appearance settings are unavailable.',
           );
-          if (
-            existing &&
-            (existing.spaceId !== spaceId || existing.deletedAt !== undefined)
-          )
-            throw new Error('Appearance settings are unavailable.');
           return existing
             ? validateAppearance(existing)
             : { ...defaultAppearance };
@@ -174,12 +172,12 @@ export function createAppearanceRepository(
         async () => {
           await requireSpace(database, spaceId);
           const id = `${spaceId}:appearance`;
-          const existing = await database.preferences.get(id);
-          if (
-            existing &&
-            (existing.spaceId !== spaceId || existing.deletedAt !== undefined)
-          )
-            throw new Error('Appearance settings are unavailable.');
+          const existing = await findSpaceRecord(
+            database.preferences,
+            id,
+            spaceId,
+            'Appearance settings are unavailable.',
+          );
           const now = Date.now();
           await database.preferences.put({
             ...values,
