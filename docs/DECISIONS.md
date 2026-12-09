@@ -465,3 +465,7 @@ Summaries and tag suggestions use Chrome's built-in Summarizer and Prompt APIs (
 ## 2026-12-09: Page summaries live in the bookmark editor
 
 Summaries fill the existing Description field instead of a new summary field, so there is no schema change and backups, search and cards show them already. The editor summarizes page text from Read page details or, when editing, the bookmark's saved page copy; the Page text dialog has no separate summary action, because writing the description from there would need a second save path. The page's `lang` attribute chooses the summary language. Chrome's Language Detector API could detect it from the text, but the attribute is free and almost always present; saved copies, which lack it, are summarized in English.
+
+## 2026-12-09: AI suggestions choose only existing tags and folders
+
+The Prompt API's JSON Schema constraint limits answers to the space's own tag names and folder paths, so the model cannot invent tags and the library does not fill with near-duplicates. Answers are still validated against current records, because the schema is a request to the model, not a guarantee Oasis relies on. Large tag sets are capped at 200 names alphabetically to fit Gemini Nano's context; ranking by use would be better and can come later. Same-site suggestions stay as they are: they work without the model and explain their counts.

@@ -18,6 +18,10 @@ import { Button } from '@/components/ui/button';
 import { IconPicker } from '@/components/icon-picker';
 import { useAiStatus } from '@/features/ai/use-ai-status';
 import { summarizePage, summaryLanguage } from '@/features/ai/summarize-page';
+import {
+  suggestOrganization,
+  type OrganizationSuggestion,
+} from '@/features/ai/suggest-organization';
 
 const TAG_COLORS = [
   '#286443',
@@ -189,10 +193,12 @@ export function BookmarkEditor({
   const [keepText, setKeepText] = useState(false);
   const [pageLang, setPageLang] = useState<string>();
   const summarizer = useAiStatus('summarizer');
-  // A saved page copy lets an existing bookmark be summarized without reading the page again.
+  const languageModel = useAiStatus('languageModel');
+  const aiReady = summarizer === 'available' || languageModel === 'available';
+  // A saved page copy lets an existing bookmark use AI without reading the page again.
   const [savedText, setSavedText] = useState('');
   useEffect(() => {
-    if (summarizer !== 'available' || !bookmark?.id) return;
+    if (!aiReady || !bookmark?.id) return;
     let active = true;
     void pageTexts
       .get(bookmark.id)
@@ -203,8 +209,43 @@ export function BookmarkEditor({
     return () => {
       active = false;
     };
-  }, [summarizer, bookmark?.id, pageTexts]);
+  }, [aiReady, bookmark?.id, pageTexts]);
   const summaryText = pageText || savedText;
+  const [pageSuggestion, setPageSuggestion] =
+    useState<OrganizationSuggestion>();
+  const [pageSuggestionMessage, setPageSuggestionMessage] = useState<string>();
+  async function suggestFromPage() {
+    if (!formRef.current || saving || reading || suggesting || summarizing)
+      return;
+    const data = new FormData(formRef.current);
+    setSuggesting(true);
+    setPageSuggestion(undefined);
+    setPageSuggestionMessage(undefined);
+    try {
+      const result = await suggestOrganization({
+        page: {
+          title: String(data.get('title') ?? ''),
+          url: String(data.get('url') ?? ''),
+          description,
+          text: summaryText,
+        },
+        tags,
+        folders,
+      });
+      setPageSuggestion(result);
+      setPageSuggestionMessage(
+        result.tagIds.length || result.folderId
+          ? 'Choose suggestions before saving.'
+          : 'None of your tags or folders fit this page.',
+      );
+    } catch {
+      setPageSuggestionMessage(
+        'Suggestions from the page could not be made. Try again.',
+      );
+    } finally {
+      setSuggesting(false);
+    }
+  }
   const [summarizing, setSummarizing] = useState(false);
   const [summaryMessage, setSummaryMessage] = useState<string>();
   const stopSummary = useRef<AbortController>(undefined);
@@ -588,6 +629,77 @@ export function BookmarkEditor({
             )}
           </div>
         )}
+        {languageModel === 'available' &&
+          (tags.length > 0 || folders.length > 0) && (
+            <div className="space-y-2 rounded-lg border border-border p-3">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => void suggestFromPage()}
+              >
+                {suggesting ? 'Finding suggestions…' : 'Suggest from the page'}
+              </Button>
+              <p className="text-xs text-muted-foreground">
+                Chrome’s built-in AI picks from your own tags and folders, on
+                this device.
+              </p>
+              {pageSuggestionMessage && (
+                <p role="status" className="text-sm text-muted-foreground">
+                  {pageSuggestionMessage}
+                </p>
+              )}
+              {pageSuggestion && (
+                <ul
+                  aria-label="Suggestions from the page"
+                  className="flex flex-wrap gap-2"
+                >
+                  {folderOptions(folders)
+                    .filter((folder) => folder.id === pageSuggestion.folderId)
+                    .map((folder) => (
+                      <li key={folder.id}>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          className="h-auto min-h-9 max-w-full text-left"
+                          disabled={folderId === folder.id}
+                          onClick={() => setFolderId(folder.id)}
+                        >
+                          <span className="min-w-0 break-words">
+                            {folderId === folder.id ? 'Using' : 'Use'} folder{' '}
+                            {folder.path}
+                          </span>
+                        </Button>
+                      </li>
+                    ))}
+                  {tags
+                    .filter((tag) => pageSuggestion.tagIds.includes(tag.id))
+                    .map((tag) => (
+                      <li key={tag.id}>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          className="h-auto min-h-9 max-w-full text-left"
+                          disabled={selectedTags.includes(tag.id)}
+                          onClick={() =>
+                            setSelectedTags((value) => [
+                              ...new Set([...value, tag.id]),
+                            ])
+                          }
+                        >
+                          <span className="min-w-0 break-words">
+                            {selectedTags.includes(tag.id) ? 'Added' : 'Add'}{' '}
+                            tag {tag.name}
+                          </span>
+                        </Button>
+                      </li>
+                    ))}
+                </ul>
+              )}
+            </div>
+          )}
         <fieldset className="rounded-lg border border-border p-3">
           <legend className="px-1 text-sm font-medium">Tags</legend>
           {allTags.length > 0 && (

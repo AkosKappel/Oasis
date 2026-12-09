@@ -30,7 +30,7 @@ interface AiApi {
   create(options: object): Promise<AiSession>;
 }
 
-// Gemini Nano supports en, es, ja, de and fr; Oasis starts with English.
+// Gemini Nano reads en, es, ja, de and fr. Summaries default to English output; suggestions only return names from Oasis.
 const featureOptions: Record<AiFeature, object> = {
   summarizer: {
     type: 'tldr',
@@ -40,7 +40,9 @@ const featureOptions: Record<AiFeature, object> = {
     outputLanguage: 'en',
   },
   languageModel: {
-    expectedInputs: [{ type: 'text', languages: ['en'] }],
+    expectedInputs: [
+      { type: 'text', languages: ['en', 'es', 'ja', 'de', 'fr'] },
+    ],
     expectedOutputs: [{ type: 'text', languages: ['en'] }],
   },
 };

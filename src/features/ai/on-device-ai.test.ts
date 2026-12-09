@@ -59,7 +59,7 @@ describe('createAi and downloadAi', () => {
         }) => void;
       }) => {
         expect(options.expectedInputs).toEqual([
-          { type: 'text', languages: ['en'] },
+          { type: 'text', languages: ['en', 'es', 'ja', 'de', 'fr'] },
         ]);
         options.monitor({
           addEventListener: (_type, listener) => {
