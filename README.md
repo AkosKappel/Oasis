@@ -68,11 +68,12 @@ Chrome and Edge are the primary desktop targets. Firefox has an experimental bui
 
 Built with WXT, React, TypeScript, Tailwind CSS and Dexie.
 
-| Command      | Purpose                                      |
-| ------------ | -------------------------------------------- |
-| `pnpm dev`   | Start the WXT development environment        |
-| `pnpm check` | Check types, lint, formatting and unit tests |
-| `pnpm zip`   | Build a Chrome distribution archive          |
+| Command        | Purpose                                                                               |
+| -------------- | ------------------------------------------------------------------------------------- |
+| `pnpm dev`     | Start the WXT development environment                                                 |
+| `pnpm check`   | Check types, lint, formatting and unit tests                                          |
+| `pnpm zip`     | Build a Chrome distribution archive                                                   |
+| `pnpm eval:ai` | Serve a local page that scores AI tag and folder suggestions with Chrome's real model |
 
 Browser test commands and release checks live in the guides below. Full extension suites run in CI.
 

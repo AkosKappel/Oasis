@@ -477,3 +477,7 @@ Suggest tags in Library handles 50 untagged bookmarks per run, one prompt at a t
 ## 2026-12-09: Plain-words search compiles to the existing query grammar
 
 Describe a search asks the model for the saved-search builder's filters, not for a query string or a ranking of bookmarks. The builder then writes the query, so the model never touches the grammar, every result can be read and edited in the search box, and search itself stays local and deterministic. Semantic ranking with embeddings would need a model Chrome does not provide built in. The search runs only after the user accepts it.
+
+## 2026-12-09: AI suggestion samples run on a local web page
+
+The sample runner is a Vite page served by `pnpm eval:ai`, not an extension page, because the Prompt API works on ordinary pages since Chrome 148 and a dev-only extension page would need build filtering to stay out of store packages. It imports the same suggestion code the extension uses. Vite is now a direct dev dependency at the version WXT already installed, so the script does not depend on pnpm hoisting. Expected tags are a judgement, so scores are for comparing prompt or model changes on the same set, not absolute quality.

@@ -4,15 +4,16 @@ Oasis is a Chromium Manifest V3 extension built with WXT and React. WXT generate
 
 ## Layout
 
-| Path                     | Contents                                       |
-| ------------------------ | ---------------------------------------------- |
-| `src/entrypoints/popup`  | Toolbar quick capture                          |
-| `src/entrypoints/newtab` | The new-tab page                               |
-| `src/features/<feature>` | UI, hooks and pure helpers of one feature      |
-| `src/database`           | Dexie schema and the space-scoped repositories |
-| `src/components/ui`      | shadcn/ui components (editable source)         |
-| `src/styles.css`         | Tailwind CSS and shared design tokens          |
-| `e2e`                    | Playwright tests against the built extension   |
+| Path                     | Contents                                               |
+| ------------------------ | ------------------------------------------------------ |
+| `src/entrypoints/popup`  | Toolbar quick capture                                  |
+| `src/entrypoints/newtab` | The new-tab page                                       |
+| `src/features/<feature>` | UI, hooks and pure helpers of one feature              |
+| `src/database`           | Dexie schema and the space-scoped repositories         |
+| `src/components/ui`      | shadcn/ui components (editable source)                 |
+| `src/styles.css`         | Tailwind CSS and shared design tokens                  |
+| `e2e`                    | Playwright tests against the built extension           |
+| `eval/ai`                | Local page that scores AI suggestions (`pnpm eval:ai`) |
 
 ## Data
 
@@ -131,6 +132,8 @@ Suggestions from the page (`suggest-organization.ts`): when the Prompt API is re
 Bulk tag suggestions (`tag-suggestion-dialog.tsx`): Library → More → Suggest tags appears when the Prompt API is ready and the space has tags. It takes untagged bookmarks from the current results (first 50 per run) and asks the model for each in turn, using the title, site, description and saved page copy, with Stop between and during prompts. The review list shows each bookmark's suggested tags as checked boxes. Adding writes once through `addReviewedTags`, which checks space ownership and tags and refuses the whole batch if any bookmark's `updatedAt` differs from the reviewed one. There is no Undo: the Undo notice restores items from Trash, and the bulk editor's Remove tags reverses an addition.
 
 Describe a search (`search-from-words.ts`, `describe-search.tsx`): with the Prompt API ready, the Library sidebar offers a sentence field. The model answers in a JSON Schema with the saved-search builder's filters (up to two words, a website, a folder path or "Any folder", a tag name or "Any tag", favorites). `buildSearchQuery` turns the answer into the ordinary query grammar, so validation and quoting are shared; unknown names and quotes are dropped and an invalid website is left out. The query is shown for review and only runs after Use this search. Requests are capped at 300 characters.
+
+Suggestion samples (`src/features/ai/evaluation/samples.ts`, `eval/ai/`): a fixed library of 20 tags and 9 folders and 20 sample pages with the tags and folder a careful person would pick. `pnpm eval:ai` serves a local Vite page on port 5199 that runs the real `suggestOrganization` for each sample in Chrome (the Prompt API works on web pages since Chrome 148) and reports tag precision and recall, folder accuracy and time per page, with a JSON copy for comparing runs. The page is not part of the extension build. Unit tests keep the samples consistent with the library and check the scoring.
 
 ## Distribution assets
 

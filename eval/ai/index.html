@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Oasis AI samples</title>
+    <style>
+      body {
+        font:
+          15px/1.5 system-ui,
+          sans-serif;
+        margin: 2rem auto;
+        max-width: 70rem;
+        padding: 0 1rem;
+        color: #1f2933;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        margin-top: 1rem;
+        font-size: 14px;
+      }
+      th,
+      td {
+        border-bottom: 1px solid #d5dbe1;
+        padding: 0.4rem;
+        text-align: left;
+        vertical-align: top;
+      }
+      .miss {
+        color: #b42318;
+      }
+      .hit {
+        color: #1d6b3a;
+      }
+      button {
+        font: inherit;
+        padding: 0.4rem 0.9rem;
+        margin-right: 0.5rem;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Oasis AI samples</h1>
+    <p>
+      Runs the tag and folder suggestion code against Chrome's built-in model
+      for a fixed set of sample pages. Needs Chrome 148 or later with the model
+      downloaded (Oasis Settings → On-device AI, or
+      chrome://on-device-internals).
+    </p>
+    <p>
+      <button id="run" type="button">Run samples</button>
+      <button id="copy" type="button" disabled>Copy results as JSON</button>
+    </p>
+    <p id="status" role="status"></p>
+    <div id="summary"></div>
+    <table>
+      <thead>
+        <tr>
+          <th>Page</th>
+          <th>Expected tags</th>
+          <th>Suggested tags</th>
+          <th>Expected folder</th>
+          <th>Suggested folder</th>
+          <th>Time</th>
+        </tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
