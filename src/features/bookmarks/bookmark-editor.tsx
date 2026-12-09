@@ -16,6 +16,8 @@ import type { Bookmark, Folder, Tag } from '@/types/entities';
 import { folderOptions } from '@/features/organization/folder-tree';
 import { Button } from '@/components/ui/button';
 import { IconPicker } from '@/components/icon-picker';
+import { useAiStatus } from '@/features/ai/use-ai-status';
+import { summarizePage, summaryLanguage } from '@/features/ai/summarize-page';
 
 const TAG_COLORS = [
   '#286443',
@@ -107,7 +109,8 @@ export function BookmarkEditor({
     useState<FolderSuggestion[]>();
   const [folderMessage, setFolderMessage] = useState<string>();
   async function suggestFolders() {
-    if (!formRef.current || saving || reading || suggesting) return;
+    if (!formRef.current || saving || reading || suggesting || summarizing)
+      return;
     setSuggesting(true);
     setError(undefined);
     setFolderMessage(undefined);
@@ -138,7 +141,8 @@ export function BookmarkEditor({
     bookmark?.tags ?? initialValues?.tags ?? [],
   );
   async function suggestTags() {
-    if (!formRef.current || saving || reading || suggesting) return;
+    if (!formRef.current || saving || reading || suggesting || summarizing)
+      return;
     setSuggesting(true);
     setError(undefined);
     setSuggestionMessage(undefined);
@@ -183,9 +187,72 @@ export function BookmarkEditor({
   const [mediaChanged, setMediaChanged] = useState(false);
   const [pageText, setPageText] = useState('');
   const [keepText, setKeepText] = useState(false);
+  const [pageLang, setPageLang] = useState<string>();
+  const summarizer = useAiStatus('summarizer');
+  // A saved page copy lets an existing bookmark be summarized without reading the page again.
+  const [savedText, setSavedText] = useState('');
+  useEffect(() => {
+    if (summarizer !== 'available' || !bookmark?.id) return;
+    let active = true;
+    void pageTexts
+      .get(bookmark.id)
+      .then((record) => {
+        if (active && record) setSavedText(record.text);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [summarizer, bookmark?.id, pageTexts]);
+  const summaryText = pageText || savedText;
+  const [summarizing, setSummarizing] = useState(false);
+  const [summaryMessage, setSummaryMessage] = useState<string>();
+  const stopSummary = useRef<AbortController>(undefined);
+  async function summarize() {
+    if (!formRef.current || !summaryText || summarizing || saving || reading)
+      return;
+    // Saved copies do not record the page language, so they are summarized in English.
+    const language = summaryLanguage(pageText ? pageLang : undefined);
+    if (!language) {
+      setSummaryMessage(
+        'Summaries work for English, Spanish, Japanese, German and French pages.',
+      );
+      return;
+    }
+    if (
+      description.trim() &&
+      !confirm('Replace the description with a summary of the page?')
+    )
+      return;
+    const previous = description,
+      controller = new AbortController();
+    stopSummary.current = controller;
+    setSummarizing(true);
+    setSummaryMessage(undefined);
+    try {
+      await summarizePage({
+        text: summaryText,
+        title: String(new FormData(formRef.current).get('title') ?? ''),
+        language,
+        signal: controller.signal,
+        onText: setDescription,
+      });
+      setSummaryMessage('Summary written. Edit it before saving if you like.');
+    } catch {
+      setDescription(previous);
+      setSummaryMessage(
+        controller.signal.aborted
+          ? 'Summary stopped. The description is unchanged.'
+          : 'The page could not be summarized. Try again.',
+      );
+    } finally {
+      setSummarizing(false);
+    }
+  }
   const [savedId, setSavedId] = useState(bookmark?.id);
   async function readDetails() {
-    if (!onReadDetails || !formRef.current || reading || saving) return;
+    if (!onReadDetails || !formRef.current || reading || saving || summarizing)
+      return;
     const url = String(new FormData(formRef.current).get('url') ?? '');
     setReading(true);
     setError(undefined);
@@ -199,6 +266,7 @@ export function BookmarkEditor({
       }));
       setMediaChanged(true);
       setPageText(normalizePageText(result.text ?? ''));
+      setPageLang(result.lang);
       setDetailsMessage(
         result.description || result.favicon || result.image
           ? 'Page details read. Review before saving.'
@@ -227,7 +295,7 @@ export function BookmarkEditor({
 
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (saving || reading || suggesting) return;
+    if (saving || reading || suggesting || summarizing) return;
     const data = new FormData(event.currentTarget);
     setSaving(true);
     setError(undefined);
@@ -339,10 +407,36 @@ export function BookmarkEditor({
               rows={3}
               value={description}
               onChange={(event) => setDescription(event.target.value)}
+              readOnly={summarizing}
               placeholder="What makes this worth saving?"
             />
           </label>
         )}
+        {(!embedded || onReadDetails) &&
+          summarizer === 'available' &&
+          !!summaryText && (
+            <div className="space-y-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() =>
+                  summarizing ? stopSummary.current?.abort() : void summarize()
+                }
+              >
+                {summarizing ? 'Stop summary' : 'Summarize page'}
+              </Button>
+              <p className="text-xs text-muted-foreground">
+                Chrome’s built-in AI writes it on this device from{' '}
+                {pageText ? 'the page text' : 'your saved copy of the page'}.
+              </p>
+              {summaryMessage && (
+                <p role="status" className="text-sm text-muted-foreground">
+                  {summaryMessage}
+                </p>
+              )}
+            </div>
+          )}
         {onReadDetails && (
           <div className="space-y-2">
             <Button
@@ -648,11 +742,14 @@ export function BookmarkEditor({
           type="button"
           variant="outline"
           onClick={onClose}
-          disabled={saving || reading || suggesting}
+          disabled={saving || reading || suggesting || summarizing}
         >
           Cancel
         </Button>
-        <Button type="submit" disabled={saving || reading || suggesting}>
+        <Button
+          type="submit"
+          disabled={saving || reading || suggesting || summarizing}
+        >
           {saving ? 'Saving…' : 'Save bookmark'}
         </Button>
       </div>
@@ -664,7 +761,8 @@ export function BookmarkEditor({
     <dialog
       ref={dialog}
       onCancel={(event) => {
-        if (saving || reading || suggesting) event.preventDefault();
+        if (saving || reading || suggesting || summarizing)
+          event.preventDefault();
       }}
       onClose={onClose}
       aria-labelledby="editor-title"

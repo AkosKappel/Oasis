@@ -4,6 +4,7 @@ export interface PageDetails {
   favicon?: string;
   image?: string;
   text?: string;
+  lang?: string;
 }
 // Chrome serializes this function into the active tab, so every runtime helper must stay inside it.
 export async function readPageDetails(): Promise<PageDetails> {
@@ -232,5 +233,6 @@ export async function readPageDetails(): Promise<PageDetails> {
     document.querySelector<HTMLElement>('main') ??
     document.body;
   const text = (content?.innerText ?? '').slice(0, 200_000);
-  return { url: pageUrl, description, favicon, image: savedImage, text };
+  const lang = document.documentElement.lang.trim().slice(0, 35) || undefined;
+  return { url: pageUrl, description, favicon, image: savedImage, text, lang };
 }

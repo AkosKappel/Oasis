@@ -76,25 +76,37 @@ export async function checkAi(feature: AiFeature): Promise<AiStatus> {
   }
 }
 
-/** Creates a session; when the model is missing this starts its download, so call it from a user action. */
-export async function createAi(
+/**
+ * Creates a session; when the model is missing this starts its download, so
+ * call it from a user action. `options` override the feature defaults.
+ */
+export async function createAi<T extends AiSession = AiSession>(
   feature: AiFeature,
   {
     onProgress,
     signal,
-  }: { onProgress?: (loaded: number) => void; signal?: AbortSignal } = {},
-): Promise<AiSession> {
+    options,
+  }: {
+    onProgress?: (loaded: number) => void;
+    signal?: AbortSignal;
+    options?: object;
+  } = {},
+): Promise<T> {
   const target = api(feature);
   if (!target)
     throw new Error('On-device AI is not available in this browser.');
-  const options: AiCreateOptions = {
+  const runtime: AiCreateOptions = {
     signal,
     monitor: (monitor) =>
       monitor.addEventListener('downloadprogress', (event) =>
         onProgress?.(event.loaded),
       ),
   };
-  return target.create({ ...featureOptions[feature], ...options });
+  return target.create({
+    ...featureOptions[feature],
+    ...options,
+    ...runtime,
+  }) as Promise<T>;
 }
 
 /** Downloads the model for a feature and releases the session it needed for that. */
