@@ -1,6 +1,6 @@
 # Oasis privacy
 
-Effective date: 2026-11-17.
+Effective date: 2026-12-09.
 
 Oasis is a local-first new-tab dashboard and bookmark library. It has no account, backend, analytics, advertising or telemetry. The developer does not receive your bookmarks, notes, images, quotes or activity through Oasis.
 
@@ -25,6 +25,8 @@ Read page details also reads the visible text of the page’s main content. It i
 Session saving reads titles and URLs in the current browser window only after you choose Read window tabs and grant optional tab access. You review a snapshot and select links before they are stored as ordinary bookmarks. Private tabs and unsupported browser pages are skipped. No browser-history API is used. Access can be removed in the session dialog or browser settings. Opening a saved folder creates background tabs on request, with confirmation above ten links and a limit of fifty.
 
 Choosing Check links in Library lets you select URLs, grant access to their sites and start a one-time check. The selected sites receive those URLs (including query parameters) and ordinary connection information such as your IP address. Checks use HEAD requests without cookies or referrers, do not follow redirects and never fetch page bodies or run a background crawl. Requests are sequential, limited to fifty per run, time out after eight seconds and stop on cancellation or rate limiting. Results stay in the open dialog only and do not change or delete bookmarks. A denied, revoked, blocked or failed request is inconclusive, not proof that a page is gone. You can remove access for selected sites in the dialog or use browser extension settings; removing a site grant can affect other Oasis features using that site.
+
+In Chrome, Settings → On-device AI can download Chrome's built-in AI model on request. Chrome downloads and stores the model and may share it with other sites and extensions; Oasis sends nothing to a server for it. AI features run only when you choose them and process text on this device.
 
 ## Permissions
 

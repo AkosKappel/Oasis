@@ -120,6 +120,10 @@ Space deletion tombstones all owned records transactionally and releases persona
 
 Dexie v14 adds `trackOpens` to per-space Library preferences, defaulting to false. The open-history repository checks current consent and space ownership inside each transaction, then updates existing bookmark `openCount`/`lastOpenedAt` fields. Tracked bookmark anchors cover Library cards, Home favorites and Links; command-palette navigation awaits the same write attempt. Native context-menu opens are not counted. Disabling retains metadata; explicit clearing resets active records in the selected space. Recent/frequent collections derive up to 50 records from saved metadata. No browsing-history permission is used.
 
+## On-device AI
+
+`src/features/ai/on-device-ai.ts` wraps Chrome's built-in Summarizer and Prompt (`LanguageModel`) APIs, which run Gemini Nano on the device. It types only the calls Oasis makes, reports `unsupported` when a browser has no such global (Firefox, older Chrome, mobile) and otherwise returns the `availability()` result for English input and output. `createAi()` starts the model download when needed, so it runs only from a user action, and reports `downloadprogress`. Settings → On-device AI shows each feature's status and a Download model button. No permission, preference, schema or network request of Oasis's own is added; the model is downloaded and stored by Chrome. Features that use it are separate buttons that run only on request.
+
 ## Distribution assets
 
 The manifest uses packaged PNG icons exported from the original SVG in `public/icon/`. Export uses the existing Playwright dependency. `assets:notices` copies the project MIT license and assembles runtime dependency notices, including WXT/browser, Tailwind CSS and shadcn component patterns, into public files for the extension bundle. The release smoke flow verifies packaged icon dimensions and captures offline sample-data screenshots. `OASIS_EXTENSION_PATH` lets focused tests load a browser-target build; the default remains Chrome MV3.

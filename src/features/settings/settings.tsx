@@ -1,6 +1,7 @@
 import { ProviderSettings } from '@/features/content/provider-settings';
 import { CaptureFolderSettings } from '@/features/capture/capture-folder-settings';
 import { TrashPanel } from './trash-panel';
+import { OnDeviceAiSettings } from '@/features/ai/on-device-ai-settings';
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import type { Appearance } from '@/database/appearance';
@@ -23,6 +24,7 @@ import {
   Quote,
   ShieldCheck,
   SlidersHorizontal,
+  Sparkles,
   ThumbsUp,
   X,
 } from 'lucide-react';
@@ -35,6 +37,7 @@ const pages = {
   feedback: 'Content preferences',
   widgets: 'Widgets',
   privacy: 'Privacy',
+  ai: 'On-device AI',
   data: 'Backup and restore',
 };
 const icons = {
@@ -46,6 +49,7 @@ const icons = {
   feedback: ThumbsUp,
   widgets: Blocks,
   privacy: ShieldCheck,
+  ai: Sparkles,
   data: ArchiveRestore,
 } satisfies Record<keyof typeof pages, unknown>;
 export type SettingsPage = keyof typeof pages;
@@ -186,6 +190,7 @@ export function Settings({
             <WidgetManager onTaskPanelChange={setTaskPanel} onClose={onClose} />
           )}
           {page === 'privacy' && <Privacy />}
+          {page === 'ai' && <OnDeviceAiSettings />}
           {page === 'data' && (
             <>
               <BackupManager onClose={onClose} />
