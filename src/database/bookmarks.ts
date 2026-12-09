@@ -272,6 +272,65 @@ export function createBookmarkRepository(
         },
       );
     },
+    /**
+     * Adds reviewed tags to several bookmarks, each with its own tags. Every
+     * bookmark must still have the revision the user reviewed.
+     */
+    async addReviewedTags(
+      changes: { id: string; updatedAt: number; tags: string[] }[],
+    ) {
+      if (
+        !Array.isArray(changes) ||
+        !changes.length ||
+        changes.length > 50 ||
+        new Set(changes.map((change) => change.id)).size !== changes.length ||
+        changes.some(
+          (change) =>
+            typeof change.id !== 'string' ||
+            !change.id ||
+            !Number.isFinite(change.updatedAt) ||
+            !Array.isArray(change.tags) ||
+            !change.tags.length ||
+            change.tags.length > 10 ||
+            change.tags.some((id) => typeof id !== 'string' || !id),
+        )
+      )
+        throw new Error('Choose tags for between 1 and 50 bookmarks.');
+      return database.transaction(
+        'rw',
+        database.spaces,
+        database.bookmarks,
+        database.tags,
+        async () => {
+          await requireSpace(database, spaceId);
+          for (const id of new Set(changes.flatMap((change) => change.tags)))
+            await requireOwnedRecord(database.tags, id, spaceId, 'tag');
+          const records: Bookmark[] = [];
+          for (const change of changes) {
+            const record = await requireOwnedRecord(
+              database.bookmarks,
+              change.id,
+              spaceId,
+              'bookmark',
+            );
+            if (record.updatedAt !== change.updatedAt)
+              throw new Error(
+                'A bookmark changed while you reviewed. Suggest tags again.',
+              );
+            records.push(record);
+          }
+          const now = Date.now();
+          await database.bookmarks.bulkPut(
+            records.map((record, index) => ({
+              ...record,
+              updatedAt: now,
+              tags: [...new Set([...record.tags, ...changes[index]!.tags])],
+            })),
+          );
+          return records.length;
+        },
+      );
+    },
     /** Moves a bookmark before another; a folder ID (or null for none) also moves it there. */
     async reorder(
       id: string,

@@ -1,4 +1,4 @@
-import type { Folder, Tag } from '@/types/entities';
+import type { Bookmark, Folder, Tag } from '@/types/entities';
 import { folderPaths } from '@/features/organization/folder-tree';
 import { createAi, type AiSession } from './on-device-ai';
 import { trimForSummary } from './summarize-page';
@@ -171,4 +171,18 @@ export async function suggestOrganization({
   } finally {
     model.destroy();
   }
+}
+
+/** Bookmarks the bulk tool handles in one run; each one is a model call. */
+export const MAX_BULK_SUGGESTIONS = 50;
+
+/** Untagged active bookmarks from the given results, in their order, capped for one run. */
+export function untaggedBookmarks<T extends Bookmark>(
+  bookmarks: T[],
+  limit = MAX_BULK_SUGGESTIONS,
+) {
+  const untagged = bookmarks.filter(
+    (bookmark) => bookmark.deletedAt === undefined && !bookmark.tags.length,
+  );
+  return { rows: untagged.slice(0, limit), total: untagged.length };
 }

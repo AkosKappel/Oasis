@@ -469,3 +469,7 @@ Summaries fill the existing Description field instead of a new summary field, so
 ## 2026-12-09: AI suggestions choose only existing tags and folders
 
 The Prompt API's JSON Schema constraint limits answers to the space's own tag names and folder paths, so the model cannot invent tags and the library does not fill with near-duplicates. Answers are still validated against current records, because the schema is a request to the model, not a guarantee Oasis relies on. Large tag sets are capped at 200 names alphabetically to fit Gemini Nano's context; ranking by use would be better and can come later. Same-site suggestions stay as they are: they work without the model and explain their counts.
+
+## 2026-12-09: Bulk tag suggestions are reviewed, not undone
+
+Suggest tags in Library handles 50 untagged bookmarks per run, one prompt at a time, so Stop is immediate and the device is not swamped. Nothing is written until the user adds the checked tags, in one transaction that refuses bookmarks edited since the review. The existing Undo notice only restores deleted items from Trash, and a second undo mechanism for tag additions is not worth its code while the bulk editor can remove tags; the review step is the safeguard.

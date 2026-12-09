@@ -103,3 +103,50 @@ it('rolls back the batch if storage fails midway and enforces selection bounds',
     ),
   ).rejects.toThrow('1,000');
 });
+
+it('adds reviewed tags per bookmark and refuses changed bookmarks', async () => {
+  const [first, second] = await seed();
+  const science = await organization.saveTag({
+    name: 'Science',
+    color: '#336699',
+  });
+  const recipes = await organization.saveTag({
+    name: 'Recipes',
+    color: '#336699',
+  });
+  const records = await bookmarks.list();
+  const revision = (id: string) =>
+    records.find((record) => record.id === id)!.updatedAt;
+  expect(
+    await bookmarks.addReviewedTags([
+      { id: first!, updatedAt: revision(first!), tags: [science] },
+      { id: second!, updatedAt: revision(second!), tags: [recipes, science] },
+    ]),
+  ).toBe(2);
+  const updated = await bookmarks.list();
+  expect(updated.find((record) => record.id === first)!.tags).toEqual([
+    science,
+  ]);
+  expect(updated.find((record) => record.id === second)!.tags).toEqual([
+    recipes,
+    science,
+  ]);
+  // A revision other than the stored one means the bookmark changed after review.
+  const current = updated.find((record) => record.id === first)!.updatedAt;
+  await expect(
+    bookmarks.addReviewedTags([
+      { id: first!, updatedAt: current - 1, tags: [recipes] },
+    ]),
+  ).rejects.toThrow('A bookmark changed while you reviewed.');
+  expect(
+    (await bookmarks.list()).find((record) => record.id === first)!.tags,
+  ).toEqual([science]);
+  await expect(bookmarks.addReviewedTags([])).rejects.toThrow(
+    'Choose tags for between 1 and 50 bookmarks.',
+  );
+  await expect(
+    bookmarks.addReviewedTags([
+      { id: first!, updatedAt: 0, tags: ['missing-tag'] },
+    ]),
+  ).rejects.toThrow();
+});

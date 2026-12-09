@@ -1,5 +1,7 @@
 import { useLiveData } from '@/features/storage/use-live-data';
 import { LinkCheckDialog } from '@/features/link-checks/link-check-dialog';
+import { TagSuggestionDialog } from '@/features/ai/tag-suggestion-dialog';
+import { useAiStatus } from '@/features/ai/use-ai-status';
 import { relatedBookmarks } from './related-bookmarks';
 import { savableUrl } from '@/features/search/command-palette';
 import type { BookmarkInput } from '@/database/bookmarks';
@@ -103,6 +105,8 @@ export function BookmarkLibrary({
   const [bulkBusy, setBulkBusy] = useState(false);
   const [notesFor, setNotesFor] = useState<Bookmark>();
   const [linkCheckOpen, setLinkCheckOpen] = useState(false);
+  const [tagSuggestionsOpen, setTagSuggestionsOpen] = useState(false);
+  const languageModel = useAiStatus('languageModel');
   const [pageTextFor, setPageTextFor] = useState<Bookmark>();
   const [textSearch, setTextSearch] = useState({
     query: '',
@@ -484,6 +488,15 @@ export function BookmarkLibrary({
                 >
                   Check links
                 </Button>
+                {languageModel === 'available' && !!library?.tags.length && (
+                  <Button
+                    variant="outline"
+                    disabled={!visible?.length || !!loadError}
+                    onClick={() => setTagSuggestionsOpen(true)}
+                  >
+                    Suggest tags
+                  </Button>
+                )}
                 <Button
                   variant="outline"
                   disabled={!library || !!loadError}
@@ -1125,6 +1138,13 @@ export function BookmarkLibrary({
         <LinkCheckDialog
           bookmarks={visible}
           onClose={() => setLinkCheckOpen(false)}
+        />
+      )}
+      {tagSuggestionsOpen && visible && library && (
+        <TagSuggestionDialog
+          bookmarks={visible}
+          tags={library.tags}
+          onClose={() => setTagSuggestionsOpen(false)}
         />
       )}
       {sessionOpen && library && (

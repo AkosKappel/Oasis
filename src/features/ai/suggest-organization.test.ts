@@ -1,11 +1,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { Folder, Tag } from '@/types/entities';
+import type { Bookmark, Folder, Tag } from '@/types/entities';
 import {
   MAX_PROMPT_TAGS,
   organizationPrompt,
   organizationSchema,
   parseOrganizationAnswer,
   suggestOrganization,
+  untaggedBookmarks,
 } from './suggest-organization';
 
 const globals = globalThis as Record<string, unknown>;
@@ -218,5 +219,23 @@ describe('suggestOrganization', () => {
       }),
     ).toEqual({ tagIds: [] });
     expect(create).not.toHaveBeenCalled();
+  });
+});
+
+describe('untaggedBookmarks', () => {
+  it('keeps untagged active bookmarks in order and caps the run', () => {
+    const make = (id: string, tagIds: string[], deletedAt?: number) =>
+      ({ id, tags: tagIds, deletedAt }) as unknown as Bookmark;
+    const list = [
+      make('a', []),
+      make('b', ['t1']),
+      make('c', [], 9),
+      make('d', []),
+      make('e', []),
+    ];
+    expect(untaggedBookmarks(list, 2)).toEqual({
+      rows: [list[0], list[3]],
+      total: 3,
+    });
   });
 });
