@@ -24,7 +24,7 @@
 - **Start simply.** Choose a background, set your clock and add only the widgets you want: notes, tasks, focus timers or weather.
 - **Find saved links.** Organize bookmarks with folders, tags and favorites. Search quickly or build a live collection from filters.
 - **Save as you browse.** Capture a page through the toolbar, context menu or keyboard shortcut, then review it before saving.
-- **Let on-device AI help.** In Chrome, write a page's description and pick fitting tags and a folder from your own, even for many untagged bookmarks at once, with the browser's built-in AI. The page never leaves your computer.
+- **Let on-device AI help.** In Chrome, write a page's description and pick fitting tags and a folder from your own, even for many untagged bookmarks at once, or describe a search in plain words, with the browser's built-in AI. The page never leaves your computer.
 - **Keep things separate.** Switch between independent spaces for work, learning and personal browsing.
 - **Keep control of your content.** Undo removals, restore from Trash and move your data with imports, exports and complete-space backups.
 

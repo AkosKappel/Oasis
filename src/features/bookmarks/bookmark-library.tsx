@@ -2,6 +2,7 @@ import { useLiveData } from '@/features/storage/use-live-data';
 import { LinkCheckDialog } from '@/features/link-checks/link-check-dialog';
 import { TagSuggestionDialog } from '@/features/ai/tag-suggestion-dialog';
 import { useAiStatus } from '@/features/ai/use-ai-status';
+import { DescribeSearch } from '@/features/ai/describe-search';
 import { relatedBookmarks } from './related-bookmarks';
 import { savableUrl } from '@/features/search/command-palette';
 import type { BookmarkInput } from '@/database/bookmarks';
@@ -624,6 +625,17 @@ export function BookmarkLibrary({
                     recent additions when search is empty.
                   </p>
                 </details>
+                {languageModel === 'available' && library && (
+                  <DescribeSearch
+                    tags={library.tags}
+                    folders={library.folders}
+                    onUse={(value) => {
+                      setQuery(value);
+                      setActiveSaved('');
+                      clearSelection();
+                    }}
+                  />
+                )}
                 <label className="field">
                   Collections
                   <select

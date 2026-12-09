@@ -37,7 +37,8 @@ interface LanguageModel extends AiSession {
   ): Promise<string>;
 }
 
-function choices(tags: Tag[], folders: Folder[]) {
+/** Active tag names (capped) and folder paths the model may choose from. */
+export function promptChoices(tags: Tag[], folders: Folder[]) {
   const tagNames = tags
     .filter((tag) => tag.deletedAt === undefined)
     .map((tag) => tag.name)
@@ -125,7 +126,7 @@ export function parseOrganizationAnswer(
         .filter((id): id is string => id !== undefined),
     ),
   ].slice(0, MAX_SUGGESTED_TAGS);
-  const { paths } = choices([], folders);
+  const { paths } = promptChoices([], folders);
   const folderId =
     typeof record.folder === 'string'
       ? [...paths].find(([, path]) => path === record.folder)?.[0]
@@ -145,7 +146,7 @@ export async function suggestOrganization({
   folders: Folder[];
   signal?: AbortSignal;
 }): Promise<OrganizationSuggestion> {
-  const { tagNames, folderNames } = choices(tags, folders);
+  const { tagNames, folderNames } = promptChoices(tags, folders);
   if (!tagNames.length && !folderNames.length) return { tagIds: [] };
   const responseConstraint = organizationSchema(tagNames, folderNames);
   const model = await createAi<LanguageModel>('languageModel', {

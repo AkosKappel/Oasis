@@ -473,3 +473,7 @@ The Prompt API's JSON Schema constraint limits answers to the space's own tag na
 ## 2026-12-09: Bulk tag suggestions are reviewed, not undone
 
 Suggest tags in Library handles 50 untagged bookmarks per run, one prompt at a time, so Stop is immediate and the device is not swamped. Nothing is written until the user adds the checked tags, in one transaction that refuses bookmarks edited since the review. The existing Undo notice only restores deleted items from Trash, and a second undo mechanism for tag additions is not worth its code while the bulk editor can remove tags; the review step is the safeguard.
+
+## 2026-12-09: Plain-words search compiles to the existing query grammar
+
+Describe a search asks the model for the saved-search builder's filters, not for a query string or a ranking of bookmarks. The builder then writes the query, so the model never touches the grammar, every result can be read and edited in the search box, and search itself stays local and deterministic. Semantic ranking with embeddings would need a model Chrome does not provide built in. The search runs only after the user accepts it.
