@@ -32,6 +32,13 @@ describe('parseLinkText', () => {
     ]);
   });
 
+  it('keeps parentheses that belong to an address', () => {
+    const url = 'https://en.wikipedia.org/wiki/Mercury_(planet)';
+    for (const text of [url, `(see ${url}).`, `[Mercury](${url})`])
+      expect(links(text)[0]![0]).toBe(url);
+    expect(links('(https://a.example/x).')[0]![0]).toBe('https://a.example/x');
+  });
+
   it('reads nested JSON exports and skips duplicates', () => {
     const json = JSON.stringify({
       children: [

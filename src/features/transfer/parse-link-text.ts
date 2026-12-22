@@ -12,11 +12,21 @@ interface Found {
   title?: string;
 }
 
-const MARKDOWN_LINK = /\[([^\]\n]*)\]\((https?:\/\/[^\s)]+)\)/g;
+// Allows one level of parentheses inside the address, as in Wikipedia links.
+const MARKDOWN_LINK =
+  /\[([^\]\n]*)\]\((https?:\/\/(?:[^\s()]|\([^\s()]*\))+)\)/g;
 const URL_PATTERN = /https?:\/\/[^\s<>"'`|]+/g;
 
+/** Drops punctuation after an address, but keeps a closing parenthesis that belongs to it. */
 function trimUrl(url: string) {
-  return url.replace(/[.,;:!?)\]}'"]+$/, '');
+  let unmatched = url.split(')').length - url.split('(').length;
+  let end = url.length;
+  for (; end > 0; end--) {
+    const last = url[end - 1]!;
+    if (last === ')' && unmatched > 0) unmatched--;
+    else if (!`.,;:!?]}'"`.includes(last)) break;
+  }
+  return url.slice(0, end);
 }
 
 /** JSON exports (Firefox, Chrome, simple lists) nest links as objects with a url-like field. */
