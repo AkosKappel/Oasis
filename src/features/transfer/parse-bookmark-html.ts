@@ -3,6 +3,7 @@ import {
   MAX_HTML_BYTES,
   MAX_HTML_ITEMS,
   MAX_HTML_DEPTH,
+  importedFolderName,
   validateHtmlImport,
   type HtmlImport,
 } from '@/database/bookmark-html';
@@ -56,7 +57,7 @@ export function parseBookmarkHtml(html: string): HtmlImport {
           throw new Error('Import up to 32 folder levels, or use JSON backup.');
         const index = plan.folders.length;
         plan.folders.push({
-          name: element.textContent?.trim() ?? '',
+          name: importedFolderName(element.textContent ?? ''),
           parent,
           createdAt: date(element),
         });

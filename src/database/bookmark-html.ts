@@ -9,6 +9,7 @@ import type { Bookmark, Folder } from '@/types/entities';
 export const MAX_HTML_BYTES = 10 * 1024 * 1024;
 export const MAX_HTML_ITEMS = 10_000;
 export const MAX_HTML_DEPTH = 32;
+const MAX_FOLDER_NAME = 80;
 interface HtmlFolder {
   name: string;
   parent?: number;
@@ -23,6 +24,10 @@ export interface HtmlImport {
   folders: HtmlFolder[];
   bookmarks: HtmlBookmark[];
   skipped: number;
+}
+/** Browsers allow empty and longer names, so an import adjusts them instead of rejecting the file. */
+export function importedFolderName(name: string) {
+  return name.trim().slice(0, MAX_FOLDER_NAME).trim() || 'Untitled folder';
 }
 function validDate(value: number | undefined) {
   if (
@@ -46,7 +51,7 @@ export function validateHtmlImport(input: HtmlImport): HtmlImport {
     if (
       typeof folder.name !== 'string' ||
       !folder.name.trim() ||
-      folder.name.trim().length > 80
+      folder.name.trim().length > MAX_FOLDER_NAME
     )
       throw new Error('Keep folder names between 1 and 80 characters.');
     if (

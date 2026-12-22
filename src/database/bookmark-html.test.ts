@@ -2,6 +2,7 @@ import { afterEach, beforeEach, expect, it } from 'vitest';
 import { OasisDatabase } from './schema';
 import {
   createBookmarkHtmlRepository,
+  importedFolderName,
   serializeBookmarkHtml,
   validateHtmlImport,
   type HtmlImport,
@@ -30,6 +31,11 @@ function fixture(): HtmlImport {
     ],
   };
 }
+it('adjusts browser folder names that Oasis does not allow', () => {
+  expect(importedFolderName(' Reading ')).toBe('Reading');
+  expect(importedFolderName('  ')).toBe('Untitled folder');
+  expect(importedFolderName('x'.repeat(100))).toBe('x'.repeat(80));
+});
 it('merges sibling folder paths and skips exact URL duplicates in the same folder', async () => {
   const plan = fixture();
   plan.bookmarks.push(plan.bookmarks[0]!, {
