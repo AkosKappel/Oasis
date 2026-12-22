@@ -78,9 +78,9 @@ export function SpaceTransferDialog({
       </h2>
       <p className="mt-3 text-sm text-muted-foreground">
         Selected bookmarks: {selection.length}. Folder paths and matching tag
-        names are reused. Notes and favorites are kept; destination open counts
-        start at zero. Existing destination bookmarks stay unchanged, so
-        repeated URLs are possible.
+        names are reused. Notes, favorites and saved page text are kept;
+        destination open counts start at zero. Existing destination bookmarks
+        stay unchanged, so repeated URLs are possible.
       </p>
       <form
         className="mt-5 flex flex-col gap-4"

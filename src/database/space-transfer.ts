@@ -192,7 +192,34 @@ export function createSpaceTransferRepository(
     database.bookmarks,
     database.folders,
     database.tags,
+    database.pageTexts,
   ];
+  async function transferPageText(
+    sourceId: string,
+    target: Bookmark,
+    moving: boolean,
+  ) {
+    const record = await database.pageTexts.get(sourceId);
+    if (!record || record.spaceId !== spaceId || record.deletedAt !== undefined)
+      return;
+    await database.pageTexts.add({
+      ...record,
+      id: target.id,
+      spaceId: target.spaceId,
+      bookmarkId: target.id,
+      createdAt: target.createdAt,
+      updatedAt: target.updatedAt,
+    });
+    if (moving) {
+      const now = Math.max(Date.now(), record.updatedAt + 1);
+      await database.pageTexts.update(sourceId, {
+        text: '',
+        highlights: [],
+        deletedAt: now,
+        updatedAt: now,
+      });
+    }
+  }
   return {
     async preview(
       ids: string[],
@@ -226,7 +253,11 @@ export function createSpaceTransferRepository(
         await database.folders.bulkAdd(plan.newFolders);
         await database.tags.bulkAdd(plan.newTags);
         await database.bookmarks.bulkAdd(plan.bookmarks);
-        if (review.request.mode === 'move') {
+        const moving = review.request.mode === 'move';
+        // One copy at a time, because each saved text can be large.
+        for (const [index, source] of plan.source.entries())
+          await transferPageText(source.id, plan.bookmarks[index]!, moving);
+        if (moving) {
           const now = Date.now();
           await database.bookmarks.bulkPut(
             plan.source.map((record) => deletedBookmark(record, now)),

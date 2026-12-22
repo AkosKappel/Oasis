@@ -4,6 +4,7 @@ import { createSpaceRepository } from './spaces';
 import { createBookmarkRepository } from './bookmarks';
 import { createOrganizationRepository } from './organization';
 import { createSpaceTransferRepository } from './space-transfer';
+import { createPageTextRepository } from './page-texts';
 const database = new OasisDatabase('space-transfer-test');
 afterEach(() => database.delete());
 async function seed() {
@@ -88,6 +89,26 @@ it('moves atomically using a source tombstone and new target records', async () 
   expect(await createBookmarkRepository(target, database).list()).toHaveLength(
     1,
   );
+});
+it('takes saved page text and highlights along', async () => {
+  const { target, id, repository } = await seed();
+  const pages = createPageTextRepository('default', database);
+  const targetPages = createPageTextRepository(target, database);
+  await pages.save(id, 'A guide worth keeping');
+  const saved = (await pages.get(id))!;
+  await pages.addHighlight(id, saved.updatedAt, 2, 7, 'Read this');
+
+  await repository.apply(await repository.preview([id], target, 'copy'));
+  expect((await pages.get(id))?.text).toBe('A guide worth keeping');
+  const copied = (await createBookmarkRepository(target, database).list())[0]!;
+  expect(await targetPages.get(copied.id)).toMatchObject({
+    text: 'A guide worth keeping',
+    highlights: [{ start: 2, end: 7, note: 'Read this' }],
+  });
+
+  await repository.apply(await repository.preview([id], target, 'move'));
+  expect((await targetPages.savedIds()).size).toBe(2);
+  expect((await database.pageTexts.get(id))?.text).toBe('');
 });
 it('rejects stale source/target graphs and foreign, deleted or same-space destinations', async () => {
   const { target, id, repository } = await seed();
