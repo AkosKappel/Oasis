@@ -133,11 +133,32 @@ test('rejects files without a bookmark list and invalid folder structures before
     name: 'invalid.html',
     mimeType: 'text/html',
     buffer: Buffer.from(
-      '<DL><DT><H3></H3><DL><DT><A HREF="https://example.com">Example</A></DL></DL>',
+      '<DL><DL><DT><A HREF="https://example.com">Example</A></DL></DL>',
     ),
   });
-  await expect(page.getByRole('alert')).toContainText('folder names');
+  await expect(page.getByRole('alert')).toContainText('folder name');
   await expect(
     page.getByRole('button', { name: 'Import bookmarks', exact: true }),
   ).toBeDisabled();
+});
+
+test('imports folders whose names are empty in the browser export', async ({
+  page,
+}) => {
+  await page.goto('chrome://newtab/');
+  await page.getByRole('link', { name: 'Library', exact: true }).click();
+  await openLibraryTool(page, 'Backup and restore');
+  await page.getByLabel('Choose bookmark HTML', { exact: true }).setInputFiles({
+    name: 'bookmarks.html',
+    mimeType: 'text/html',
+    buffer: Buffer.from(
+      '<DL><DT><H3></H3><DL><DT><A HREF="https://example.com">Example</A></DL></DL>',
+    ),
+  });
+  await page
+    .getByRole('button', { name: 'Import bookmarks', exact: true })
+    .click();
+  await expect(page.getByText('Import complete.')).toContainText(
+    'Added 1 bookmarks and 1 folders',
+  );
 });

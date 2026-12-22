@@ -75,7 +75,7 @@
 ## 2026-11-14: browser bookmark HTML transfer
 
 - Import/export Netscape bookmark HTML from a file without requesting the browser bookmarks permission. Parse imported markup in an inert template that is never attached to the page.
-- Preview folder and valid-link counts; skip malformed, non-HTTP(S) and credential-bearing links. Invalid folder structure or names stop the file before any writes.
+- Preview folder and valid-link counts; skip malformed, non-HTTP(S) and credential-bearing links. Invalid folder structure stops the file before any writes. Since 2026-12-22, empty folder names become "Untitled folder" and names over 80 characters are shortened, because browsers allow both and one such folder used to block the whole import.
 - Merge folders by case-insensitive sibling name and parent path. Skip an exact normalized URL already in the same folder, including duplicates within the file; keep query strings and fragments distinct and preserve existing records unchanged.
 - Validate the plan before writing, then create missing folders and bookmarks in one space-scoped Dexie transaction. Imports never move or delete existing records and do not revive tombstones.
 - Support names, URLs, descriptions, folder hierarchy and creation dates. HTML is not a full Oasis backup: tags, favorite status and notes use JSON. Escape all exported text and attributes.
