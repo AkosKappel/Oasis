@@ -1,7 +1,7 @@
 import { assertBookmarkMediaBudget } from './bookmark-media';
 import { db, type OasisDatabase } from './schema';
 import { requireSpace, activeInSpace } from './records';
-import { validateBookmark } from './bookmarks';
+import { validateBookmark, validateIcon } from './bookmarks';
 import type { Bookmark, Folder, Tag } from '@/types/entities';
 
 export interface Backup {
@@ -39,8 +39,20 @@ function bool(value: unknown): boolean {
   if (typeof value !== 'boolean') throw invalid();
   return value;
 }
-function optionalText(record: Record<string, unknown>, key: string) {
+function optionalText(
+  record: Record<string, unknown>,
+  key: string,
+): Record<string, string> {
   return record[key] === undefined ? {} : { [key]: text(record[key]) };
+}
+/** An icon is decoration, so an unusable one is dropped instead of failing the backup. */
+export function optionalIcon(record: Record<string, unknown>, key: string) {
+  try {
+    const icon = validateIcon(optionalText(record, key)[key]);
+    return icon ? { [key]: icon } : {};
+  } catch {
+    return {};
+  }
 }
 function metadata(record: Record<string, unknown>) {
   if (record.spaceId !== 'default' || record.deletedAt !== undefined)
@@ -94,7 +106,7 @@ export function validateBackup(value: unknown): Backup {
     name: name(record.name),
     sortOrder: number(record.sortOrder),
     ...(record.parentId === undefined ? {} : { parentId: id(record.parentId) }),
-    ...optionalText(record, 'icon'),
+    ...optionalIcon(record, 'icon'),
     ...optionalText(record, 'color'),
   }));
   const tags: Tag[] = array(input.tags, (record) => {
@@ -136,7 +148,7 @@ export function validateBackup(value: unknown): Backup {
       ...optionalText(record, 'notes'),
       ...optionalText(record, 'favicon'),
       ...optionalText(record, 'image'),
-      ...optionalText(record, 'customIcon'),
+      ...optionalIcon(record, 'customIcon'),
       ...optionalText(record, 'customIconColor'),
     };
   });

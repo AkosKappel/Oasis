@@ -60,6 +60,14 @@ function fixture(): Backup {
   };
 }
 
+it('keeps valid icons and drops ones the app would not accept', () => {
+  const backup = fixture();
+  backup.folders[0]!.icon = '📚';
+  backup.bookmarks[0]!.customIcon = 'x'.repeat(5000);
+  const result = validateBackup(backup);
+  expect(result.folders[0]!.icon).toBe('📚');
+  expect(result.bookmarks[0]!.customIcon).toBeUndefined();
+});
 describe('backup validation', () => {
   it('rejects malformed JSON, unknown versions, unsafe URLs and invalid field types', () => {
     expect(() => parseBackup('{')).toThrow();

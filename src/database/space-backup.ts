@@ -1,7 +1,7 @@
 import { db, SCHEMA_VERSION, type OasisDatabase } from './schema';
 import { requireSpace } from './records';
 import { createSpaceRepository } from './spaces';
-import { validateBackup, MAX_BACKUP_BYTES } from './backup';
+import { optionalIcon, validateBackup, MAX_BACKUP_BYTES } from './backup';
 import { validateAlbumArchive, type AlbumArchive } from './albums';
 import { validateQuoteArchive, type QuoteArchive } from './quotes';
 import { validateAppearance, type Appearance } from './appearance';
@@ -420,7 +420,7 @@ export function validateSpaceBackup(value: unknown): SpaceBackup {
     exportedAt: number(input.exportedAt),
     space: {
       name: text(space.name, 80),
-      ...(space.icon === undefined ? {} : { icon: text(space.icon, 200) }),
+      ...optionalIcon(space, 'icon'),
       ...(space.color === undefined ? {} : { color: text(space.color, 200) }),
     },
     tables: normalized,
