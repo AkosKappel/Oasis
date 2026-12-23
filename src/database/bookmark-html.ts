@@ -93,7 +93,7 @@ export function validateHtmlImport(input: HtmlImport): HtmlImport {
   });
   return { folders, bookmarks, skipped: input.skipped };
 }
-const escape = (value: string) =>
+const escapeHtml = (value: string) =>
   value.replace(
     /[&<>"']/g,
     (character) =>
@@ -141,7 +141,7 @@ export function serializeBookmarkHtml(input: Backup): string {
     }
     if (event.kind === 'folder') {
       lines.push(
-        `${indent}<DT><H3 ADD_DATE="${Math.floor(event.folder.createdAt / 1000)}">${escape(event.folder.name)}</H3>`,
+        `${indent}<DT><H3 ADD_DATE="${Math.floor(event.folder.createdAt / 1000)}">${escapeHtml(event.folder.name)}</H3>`,
         `${indent}<DL><p>`,
       );
       events.push(
@@ -154,10 +154,10 @@ export function serializeBookmarkHtml(input: Backup): string {
       compareManualOrder,
     )) {
       lines.push(
-        `${indent}    <DT><A HREF="${escape(bookmark.url)}" ADD_DATE="${Math.floor(bookmark.createdAt / 1000)}" LAST_MODIFIED="${Math.floor(bookmark.updatedAt / 1000)}">${escape(bookmark.title)}</A>`,
+        `${indent}    <DT><A HREF="${escapeHtml(bookmark.url)}" ADD_DATE="${Math.floor(bookmark.createdAt / 1000)}" LAST_MODIFIED="${Math.floor(bookmark.updatedAt / 1000)}">${escapeHtml(bookmark.title)}</A>`,
       );
       if (bookmark.description)
-        lines.push(`${indent}    <DD>${escape(bookmark.description)}`);
+        lines.push(`${indent}    <DD>${escapeHtml(bookmark.description)}`);
     }
     for (const folder of (folders.get(event.id) ?? [])
       .sort(compareManualOrder)
