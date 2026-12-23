@@ -100,6 +100,45 @@ test('onboarding, responsive Library CRUD, dialogs and local persistence work ac
   });
 });
 
+test('Settings opened right after setup show the choices made there', async ({
+  page,
+}) => {
+  const welcome = page.getByRole('dialog', { name: 'Welcome to Oasis' });
+  await welcome
+    .getByRole('combobox', { name: 'Clock format' })
+    .selectOption('24');
+  // Keeps the preferences store busy before and after the save, so the app hears about the change
+  // late, as on a slow machine. Settings copies its values when it opens.
+  await page.evaluate(async () => {
+    const database = await new Promise<IDBDatabase>((resolve, reject) => {
+      const request = indexedDB.open('oasis');
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(new Error('Database did not open'));
+    });
+    const hold = (milliseconds: number) => {
+      const store = database
+        .transaction('preferences', 'readwrite')
+        .objectStore('preferences');
+      let end = 0;
+      const next = () => {
+        end ||= performance.now() + milliseconds;
+        if (performance.now() < end) store.count().onsuccess = next;
+      };
+      store.count().onsuccess = next;
+    };
+    hold(500);
+    setTimeout(() => hold(3000), 300);
+    [...document.querySelectorAll('button')]
+      .find((button) => button.textContent === 'Start using Oasis')
+      ?.click();
+  });
+  await expect(welcome).toHaveCount(0);
+  await openSettingsPage(page, 'General');
+  await expect(
+    page.getByRole('combobox', { name: 'Clock format' }),
+  ).toHaveValue('24');
+});
+
 test('Home preferences, note editing and task navigation work across engines', async ({
   page,
 }, testInfo) => {

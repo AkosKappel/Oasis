@@ -52,5 +52,5 @@ export function useAppearance(preview?: Appearance) {
     },
     [personalAppearance],
   );
-  return { appearance, error, saveAppearance, ready };
+  return { appearance, error, saveAppearance, setAppearance, ready };
 }

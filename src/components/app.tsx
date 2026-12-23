@@ -34,6 +34,7 @@ function AppContent() {
     ready: appearanceReady,
     error: appearanceError,
     saveAppearance,
+    setAppearance,
   } = useAppearance(preview);
   const [setupDismissed, setSetupDismissed] = useState(false);
   const [settingsPage, setSettingsPage] = useState<SettingsPage>();
@@ -101,6 +102,8 @@ function AppContent() {
             appearance={appearance}
             onFinish={async (value, importBookmarks) => {
               await onboarding.finish(value);
+              // Settings copies its values when it opens, which can be before the database reports the change.
+              if (value) setAppearance(value);
               setSetupDismissed(true);
               if (importBookmarks) setSettingsPage('data');
               else
