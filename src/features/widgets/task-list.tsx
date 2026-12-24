@@ -13,6 +13,7 @@ import {
 import { taskListText, type WidgetTask } from '@/database/widget-tasks';
 import type { HomeWidget } from '@/database/home-widgets';
 import { downloadWidgetText } from './download-text';
+import { counted } from '@/lib/utils';
 function useTasks(widgetId: string) {
   const { widgetTasks } = useSpaceRepositories();
   const { retryVersion } = useStorageHealth();
@@ -386,7 +387,7 @@ export function TaskListDialog({
               if (removed.length)
                 offer(
                   removed.map((id) => ({ id, kind: 'task' })),
-                  `${removed.length} tasks`,
+                  counted(removed.length, 'task'),
                 );
               setMessage('Completed tasks removed.');
               if (editing && removed.includes(editing.id)) {

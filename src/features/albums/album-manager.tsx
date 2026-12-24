@@ -10,6 +10,7 @@ import {
   isBuiltinAlbum,
 } from '@/database/builtin-albums';
 import { prepareImage, verifyArchivedImages } from './prepare-image';
+import { counted } from '@/lib/utils';
 
 export function AlbumManager({ onClose }: { onClose: () => void }) {
   const { personalAlbums } = useSpaceRepositories();
@@ -403,7 +404,7 @@ export function AlbumManager({ onClose }: { onClose: () => void }) {
                 await verifyArchivedImages(archive.images);
                 if (
                   !window.confirm(
-                    `Restore ${archive.albums.length} albums and ${archive.images.length} images? Existing records stay unchanged.`,
+                    `Restore ${counted(archive.albums.length, 'album')} and ${counted(archive.images.length, 'image')}? Existing records stay unchanged.`,
                   )
                 )
                   return;

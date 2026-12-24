@@ -8,6 +8,7 @@ import {
 } from '@/database/storage-health';
 import { useSpaceRepositories } from '@/features/spaces/space-context';
 import { parseLinkText } from './parse-link-text';
+import { counted } from '@/lib/utils';
 
 export function LinkImportDialog({ onClose }: { onClose: () => void }) {
   const { personalBookmarkHtml } = useSpaceRepositories();
@@ -30,7 +31,7 @@ export function LinkImportDialog({ onClose }: { onClose: () => void }) {
     if (!text.trim()) return undefined;
     try {
       const plan = parseLinkText(text, folder);
-      return `Ready: ${plan.bookmarks.length} links${plan.skipped ? `, ${plan.skipped} unsafe or invalid skipped` : ''}.`;
+      return `Ready: ${counted(plan.bookmarks.length, 'link')}${plan.skipped ? `, ${plan.skipped} unsafe or invalid skipped` : ''}.`;
     } catch (cause) {
       return cause instanceof Error ? cause.message : undefined;
     }
@@ -46,7 +47,7 @@ export function LinkImportDialog({ onClose }: { onClose: () => void }) {
       storageWriteSucceeded();
       setText('');
       setMessage(
-        `Added ${result.bookmarks} links. Skipped ${result.duplicates} already saved and ${result.skipped} invalid.`,
+        `Added ${counted(result.bookmarks, 'link')}. Skipped ${result.duplicates} already saved and ${result.skipped} invalid.`,
       );
     } catch (cause) {
       reportStorageError(cause);

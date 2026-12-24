@@ -62,7 +62,7 @@ test('imports inert browser HTML, preserves paths and round trips an escaped exp
       .getByRole('dialog', { name: 'Backup and restore', exact: true })
       .getByRole('status'),
   ).toHaveText(
-    'Import complete. Added 2 bookmarks and 4 folders. Skipped 1 duplicates and 3 invalid links.',
+    'Import complete. Added 2 bookmarks and 4 folders. Skipped 1 duplicate and 3 invalid links.',
   );
   const downloading = page.waitForEvent('download');
   await page
@@ -159,6 +159,6 @@ test('imports folders whose names are empty in the browser export', async ({
     .getByRole('button', { name: 'Import bookmarks', exact: true })
     .click();
   await expect(page.getByText('Import complete.')).toContainText(
-    'Added 1 bookmarks and 1 folders',
+    'Added 1 bookmark and 1 folder',
   );
 });

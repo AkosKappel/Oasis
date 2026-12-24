@@ -66,7 +66,7 @@ test('validates, restores and downloads a portable library backup', async ({
     buffer: Buffer.from(JSON.stringify(backup)),
   });
   await expect(
-    page.getByText('Ready: 1 bookmarks, 1 folders, 1 tags.'),
+    page.getByText('Ready: 1 bookmark, 1 folder, 1 tag.'),
   ).toBeVisible();
   await page.getByRole('button', { name: 'Restore backup' }).click();
   await expect(

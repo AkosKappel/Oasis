@@ -8,6 +8,7 @@ import {
   suggestOrganization,
   untaggedBookmarks,
 } from './suggest-organization';
+import { counted } from '@/lib/utils';
 
 interface Suggestion {
   bookmark: Bookmark;
@@ -92,8 +93,8 @@ export function TagSuggestionDialog({
     setMessage(
       [
         stop.signal.aborted
-          ? `Stopped after ${checked} of ${rows.length} bookmarks.`
-          : `Checked ${checked} bookmarks.`,
+          ? `Stopped after ${checked} of ${counted(rows.length, 'bookmark')}.`
+          : `Checked ${counted(checked, 'bookmark')}.`,
         failed ? `${failed} could not be checked.` : '',
         'Review the suggestions, then add the tags you want.',
       ]

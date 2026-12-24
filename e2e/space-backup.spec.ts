@@ -62,7 +62,7 @@ test('exports and reviews a complete space, restoring safely into a new space', 
       mimeType: 'application/json',
       buffer: bytes,
     });
-  await expect(backup.getByText(/Review: 1 bookmarks/)).toBeVisible();
+  await expect(backup.getByText(/Review: 1 bookmark/)).toBeVisible();
   await backup
     .getByRole('textbox', { name: 'Restored space name', exact: true })
     .fill('Recovered sample');

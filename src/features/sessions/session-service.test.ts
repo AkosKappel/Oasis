@@ -34,7 +34,7 @@ it('opens inactive tabs sequentially, supports cancellation and reports partial 
     openSession(rows, new AbortController().signal, () => {}, {
       tabs: { create: failed },
     } as unknown as typeof browser),
-  ).rejects.toThrow('Opened 1 tabs');
+  ).rejects.toThrow('Opened 1 tab');
   await expect(
     openSession(
       Array.from({ length: 51 }, () => rows[0]!),

@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { TrackedBookmarkLink } from '@/features/bookmarks/tracked-bookmark-link';
 import type { Bookmark, Folder, Tag } from '@/types/entities';
 import { libraryStatistics } from './library-statistics';
+import { counted } from '@/lib/utils';
 
 export function StatisticsDialog({
   library,
@@ -179,7 +180,9 @@ export function StatisticsDialog({
                   {bookmark.title}
                   <span className="sr-only"> (opens in a new tab)</span>
                 </TrackedBookmarkLink>
-                <span className="shrink-0">{bookmark.openCount} opens</span>
+                <span className="shrink-0">
+                  {counted(bookmark.openCount ?? 0, 'open')}
+                </span>
               </li>
             ))}
           </ol>

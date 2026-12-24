@@ -10,6 +10,7 @@ import {
   resultLabel,
   type LinkCheckResult,
 } from './link-checks';
+import { counted } from '@/lib/utils';
 
 export function LinkCheckDialog({
   bookmarks,
@@ -94,8 +95,8 @@ export function LinkCheckDialog({
         deleted by a check.
       </p>
       <p className="mt-3 text-sm">
-        {chosen.length} selected · {preview.total} unique URLs ·{' '}
-        {preview.skipped} unsupported links skipped.
+        {chosen.length} selected · {counted(preview.total, 'unique URL')} ·{' '}
+        {counted(preview.skipped, 'unsupported link')} skipped.
       </p>
       {preview.total > preview.rows.length && (
         <p className="mt-2 text-xs text-muted-foreground">
@@ -219,7 +220,7 @@ export function LinkCheckDialog({
                 (result) => setResults((current) => [...current, result]),
               );
               setMessage(
-                `${summary.stopped ? 'Stopped' : 'Completed'} after ${summary.completed} of ${chosen.length} checks.${summary.stopped ? ' Completed results are kept; a rate limit also stops the batch.' : ''}`,
+                `${summary.stopped ? 'Stopped' : 'Completed'} after ${summary.completed} of ${counted(chosen.length, 'check')}.${summary.stopped ? ' Completed results are kept; a rate limit also stops the batch.' : ''}`,
               );
             })
           }

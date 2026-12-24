@@ -1,5 +1,6 @@
 import { browser } from 'wxt/browser';
 import { MAX_OPEN_TABS, sessionPreview, type SessionTab } from './session-tabs';
+import { counted } from '@/lib/utils';
 export async function readWindowTabs(api = browser) {
   if (!(await api.permissions.request({ permissions: ['tabs'] })))
     throw new Error('Tab access was not granted. Nothing was read or saved.');
@@ -20,7 +21,7 @@ export async function openSession(
       await api.tabs.create({ url: row.url, active: false });
     } catch {
       throw new Error(
-        `Opened ${opened} tabs. The browser could not open the next link. Tabs already opened are kept.`,
+        `Opened ${counted(opened, 'tab')}. The browser could not open the next link. Tabs already opened are kept.`,
       );
     }
     progress(++opened);

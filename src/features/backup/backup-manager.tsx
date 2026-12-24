@@ -16,6 +16,8 @@ import {
 } from '@/database/backup';
 import { MAX_HTML_BYTES, type HtmlImport } from '@/database/bookmark-html';
 import { parseBookmarkHtml } from '@/features/transfer/parse-bookmark-html';
+import { counted } from '@/lib/utils';
+import { localDay } from '@/database/daily-focus';
 
 function downloadFile(content: string, type: string, name: string) {
   const url = URL.createObjectURL(new Blob([content], { type }));
@@ -55,7 +57,7 @@ export function BackupManager({ onClose }: { onClose: () => void }) {
       setBusy(false);
     }
   }
-  const date = () => new Date().toISOString().slice(0, 10);
+  const date = () => localDay(new Date());
   return (
     <section aria-busy={busy} aria-labelledby="backup-title">
       <h2 id="backup-title" className="text-2xl font-semibold">
@@ -128,16 +130,21 @@ export function BackupManager({ onClose }: { onClose: () => void }) {
             }}
           >
             <p className="text-sm">
-              Review: {complete.tables.bookmarks.length} bookmarks,{' '}
-              {complete.tables.albumImages.length} personal images,{' '}
-              {complete.tables.quotes.length} quotes,{' '}
-              {
+              Review: {counted(complete.tables.bookmarks.length, 'bookmark')},{' '}
+              {counted(complete.tables.albumImages.length, 'personal image')},{' '}
+              {counted(complete.tables.quotes.length, 'quote')},{' '}
+              {counted(
                 complete.tables.homeWidgets.filter((row) => row.kind === 'note')
-                  .length
-              }{' '}
-              notes, {complete.tables.widgetTasks.length} tasks and{' '}
-              {complete.tables.savedSearches.length} saved searches, plus
-              settings and content preferences.
+                  .length,
+                'note',
+              )}
+              , {counted(complete.tables.widgetTasks.length, 'task')} and{' '}
+              {counted(
+                complete.tables.savedSearches.length,
+                'saved search',
+                'saved searches',
+              )}
+              , plus settings and content preferences.
             </p>
             <label className="field">
               Restored space name
@@ -214,8 +221,9 @@ export function BackupManager({ onClose }: { onClose: () => void }) {
         </p>
         {backup && (
           <p className="text-sm">
-            Ready: {backup.bookmarks.length} bookmarks, {backup.folders.length}{' '}
-            folders, {backup.tags.length} tags.
+            Ready: {counted(backup.bookmarks.length, 'bookmark')},{' '}
+            {counted(backup.folders.length, 'folder')},{' '}
+            {counted(backup.tags.length, 'tag')}.
           </p>
         )}
         <Button
@@ -226,7 +234,7 @@ export function BackupManager({ onClose }: { onClose: () => void }) {
               const result = await personalBackup.restore(backup);
               setBackup(undefined);
               setMessage(
-                `Restore complete. Added ${result.added} items; kept ${result.kept} existing items.`,
+                `Restore complete. Added ${counted(result.added, 'item')}; kept ${counted(result.kept, 'existing item')}.`,
               );
             })
           }
@@ -288,9 +296,10 @@ export function BackupManager({ onClose }: { onClose: () => void }) {
         </p>
         {html && (
           <p className="text-sm">
-            Ready: {html.bookmarks.length} bookmarks, {html.folders.length}{' '}
-            folders. Skipped {html.skipped} unsafe or invalid links. Duplicates
-            are checked when importing.
+            Ready: {counted(html.bookmarks.length, 'bookmark')},{' '}
+            {counted(html.folders.length, 'folder')}. Skipped{' '}
+            {counted(html.skipped, 'unsafe or invalid link')}. Duplicates are
+            checked when importing.
           </p>
         )}
         <Button
@@ -301,7 +310,7 @@ export function BackupManager({ onClose }: { onClose: () => void }) {
               const result = await personalBookmarkHtml.import(html);
               setHtml(undefined);
               setMessage(
-                `Import complete. Added ${result.bookmarks} bookmarks and ${result.folders} folders. Skipped ${result.duplicates} duplicates and ${result.skipped} invalid links.`,
+                `Import complete. Added ${counted(result.bookmarks, 'bookmark')} and ${counted(result.folders, 'folder')}. Skipped ${counted(result.duplicates, 'duplicate')} and ${counted(result.skipped, 'invalid link')}.`,
               );
             })
           }

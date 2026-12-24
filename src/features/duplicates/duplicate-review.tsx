@@ -5,6 +5,7 @@ import { duplicateGroups } from '@/database/duplicates';
 import { reportStorageError } from '@/database/storage-health';
 import { folderPaths } from '@/features/organization/folder-tree';
 import type { Bookmark, Folder } from '@/types/entities';
+import { counted } from '@/lib/utils';
 function DuplicateGroup({
   url,
   bookmarks,
@@ -70,7 +71,9 @@ function DuplicateGroup({
                 <span className="mt-1 block break-words text-xs text-muted-foreground">
                   {folders.get(item.folderId ?? '') ?? 'Unorganized'}
                   {item.isFavorite ? ' · Favorite' : ''}
-                  {item.tags.length ? ` · ${item.tags.length} tags` : ''}
+                  {item.tags.length
+                    ? ` · ${counted(item.tags.length, 'tag')}`
+                    : ''}
                 </span>
                 {item.description && (
                   <span className="mt-1 block whitespace-pre-wrap break-words text-xs text-muted-foreground">
@@ -95,7 +98,7 @@ function DuplicateGroup({
         onClick={() => {
           if (
             window.confirm(
-              `Delete ${copies.length} selected copies, including their notes? “${keeper.title}” stays unchanged.`,
+              `Delete ${counted(copies.length, 'selected copy', 'selected copies')}, including any notes? “${keeper.title}” stays unchanged.`,
             )
           )
             void onRemove(keeper, copies).then((removed) => {

@@ -9,6 +9,7 @@ import {
   reportStorageError,
   storageWriteSucceeded,
 } from '@/database/storage-health';
+import { counted } from '@/lib/utils';
 export function SpaceTransferDialog({
   ids,
   onClose,
@@ -140,10 +141,10 @@ export function SpaceTransferDialog({
               <p className="mt-2">
                 {review.summary.bookmarks}{' '}
                 {review.summary.bookmarks === 1 ? 'bookmark' : 'bookmarks'};{' '}
-                {review.summary.newFolders} new folders and{' '}
-                {review.summary.reusedFolders} reused folders;{' '}
-                {review.summary.newTags} new tags and{' '}
-                {review.summary.reusedTags} reused tags.
+                {counted(review.summary.newFolders, 'new folder')} and{' '}
+                {counted(review.summary.reusedFolders, 'reused folder')};{' '}
+                {counted(review.summary.newTags, 'new tag')} and{' '}
+                {counted(review.summary.reusedTags, 'reused tag')}.
               </p>
               <p className="mt-2">
                 {mode === 'move'

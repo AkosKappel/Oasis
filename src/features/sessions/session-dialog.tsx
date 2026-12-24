@@ -8,6 +8,7 @@ import { folderOptions } from '@/features/organization/folder-tree';
 import type { Bookmark, Folder } from '@/types/entities';
 import { folderSession, MAX_OPEN_TABS } from './session-tabs';
 import { openSession, readWindowTabs } from './session-service';
+import { counted } from '@/lib/utils';
 
 export function SessionDialog({
   bookmarks,
@@ -251,7 +252,7 @@ export function SessionDialog({
                         : { folderId: destination.slice(7) },
                     );
                     setMessage(
-                      `Saved ${result.saved} links. Skipped ${result.skipped} links saved since the preview.`,
+                      `Saved ${counted(result.saved, 'link')}. Skipped ${counted(result.skipped, 'link')} saved since the preview.`,
                     );
                   })
                 }
@@ -293,7 +294,8 @@ export function SessionDialog({
             Include subfolders
           </label>
           <p className="text-sm">
-            {openingError || `${opening.length} unique links to open.`}
+            {openingError ||
+              `${counted(opening.length, 'unique link')} to open.`}
           </p>
           <Button
             className="mt-4"
@@ -310,10 +312,10 @@ export function SessionDialog({
                 const count = await openSession(
                   opening,
                   cancel.signal,
-                  (value) => setMessage(`Opened ${value} tabs…`),
+                  (value) => setMessage(`Opened ${counted(value, 'tab')}…`),
                 );
                 setMessage(
-                  `Opened ${count} tabs.${cancel.signal.aborted ? ' Opening stopped.' : ''}`,
+                  `Opened ${counted(count, 'tab')}.${cancel.signal.aborted ? ' Opening stopped.' : ''}`,
                 );
               });
             }}
