@@ -42,6 +42,11 @@ it('normalizes whitespace, bounds size and finds non-overlapping phrases', () =>
   expect(findHighlightRange(text, 'read this', [{ start: 0, end: 9 }])).toEqual(
     { start: 16, end: 25 },
   );
+  // Lowercasing "İ" would add a letter and shift the range.
+  expect(findHighlightRange('İstanbul (a+b) guide', '(A+B)', [])).toEqual({
+    start: 9,
+    end: 14,
+  });
   expect(
     findHighlightRange(text, 'missing', [{ start: 0, end: 9 }]),
   ).toBeUndefined();

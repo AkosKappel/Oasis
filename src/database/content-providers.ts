@@ -180,6 +180,7 @@ export function createContentProviderRepository(
       await write((record) => ({
         ...record,
         [kind]: enabled,
+        claims: { ...record.claims, [kind]: 0 },
         // Turning a source off forgets its cached item.
         ...(enabled
           ? {}
@@ -187,6 +188,21 @@ export function createContentProviderRepository(
             ? { dailyPicture: undefined }
             : { dailyQuote: undefined }),
       }));
+    },
+    /** Whether another space shows the web quote: the site access is shared by all of them. */
+    async quoteUsedElsewhere() {
+      const others = await database.contentProviders
+        .filter(
+          (record) =>
+            record.spaceId !== spaceId &&
+            record.quote &&
+            record.deletedAt === undefined,
+        )
+        .toArray();
+      const spaces = await database.spaces.bulkGet(
+        others.map((record) => record.spaceId),
+      );
+      return spaces.some((space) => space && space.deletedAt === undefined);
     },
     /** True when this tab should fetch today's item for an enabled source. */
     async claim(kind: ProviderKind, day: string, now = Date.now()) {

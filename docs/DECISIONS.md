@@ -481,3 +481,7 @@ Describe a search asks the model for the saved-search builder's filters, not for
 ## 2026-12-09: AI suggestion samples run on a local web page
 
 The sample runner is a Vite page served by `pnpm eval:ai`, not an extension page, because the Prompt API works on ordinary pages since Chrome 148 and a dev-only extension page would need build filtering to stay out of store packages. It imports the same suggestion code the extension uses. Vite is now a direct dev dependency at the version WXT already installed, so the script does not depend on pnpm hoisting. Expected tags are a judgement, so scores are for comparing prompt or model changes on the same set, not absolute quality.
+
+## 2026-12-23: Bookmark edits save only the changed fields
+
+Saving the bookmark editor used to write every field, which undid a change made in another tab while the editor was open. The editor now passes the bookmark it opened, and the repository writes only the fields that differ from it. A revision check, as notes and widgets use, was rejected: opening a bookmark or moving it also updates the record, so ordinary use would raise conflicts that do not concern the user. Two tabs editing the same field still keep the later save.

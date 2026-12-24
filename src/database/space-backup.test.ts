@@ -242,6 +242,18 @@ it('preserves optional focus cycles in paused restores and rejects invalid cycle
     phase: 'focus',
     completedFocus: 0,
   });
+  const endless = structuredClone(archive);
+  Object.assign(endless.tables.focusSessions[0]!, {
+    state: 'running',
+    endsAt: archive.exportedAt + 365 * 86_400_000,
+  });
+  const capped = await repo.restore(
+    parseSpaceBackup(JSON.stringify(endless)),
+    'Endless copy',
+  );
+  expect(
+    await createFocusSessionRepository(capped, database).get(),
+  ).toMatchObject({ state: 'paused', remaining: 25 * 60_000 });
   for (const mutation of [
     { breakMinutes: 0 },
     { focusMinutes: 121 },

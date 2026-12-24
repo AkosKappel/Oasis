@@ -49,7 +49,11 @@ export function ProviderSettings({ kind }: { kind: ProviderKind }) {
         return;
       }
       await contentProviders.setEnabled(kind, enabled);
-      if (kind === 'quote' && !enabled)
+      if (
+        kind === 'quote' &&
+        !enabled &&
+        !(await contentProviders.quoteUsedElsewhere())
+      )
         await browser.permissions
           .remove({ origins: [QUOTE_ORIGIN] })
           .catch(() => false);

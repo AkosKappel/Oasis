@@ -602,9 +602,11 @@ export function createSpaceBackupRepository(
               );
             }
             if (table === 'focusSessions') {
-              const remaining = focusRemaining(
-                source as unknown as FocusSession,
-                archive.exportedAt,
+              const session = source as unknown as FocusSession;
+              // An edited file can claim an end time years away.
+              const remaining = Math.min(
+                focusRemaining(session, archive.exportedAt),
+                (session.cycle ? phaseMinutes(session.cycle) : 120) * 60_000,
               );
               row.state = remaining > 0 ? 'paused' : 'ended';
               row.remaining = remaining;

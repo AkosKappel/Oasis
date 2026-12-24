@@ -1,5 +1,5 @@
 import { useLiveData } from '@/features/storage/use-live-data';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { browser } from 'wxt/browser';
 import {
   parsePicture,
@@ -21,7 +21,9 @@ async function getJson(url: string, headers: Record<string, string> = {}) {
   return response.json() as Promise<unknown>;
 }
 
-/** Today's provider items for Home. Fetches at most once per source and day. */
+const RETRY_MS = 5 * 60_000;
+
+/** Today's provider items for Home. Fetches once per source and day, and tries again while that fails. */
 export function useContentProviders(day: string) {
   const { contentProviders } = useSpaceRepositories();
   const { data: settings } = useLiveData(
@@ -31,6 +33,16 @@ export function useContentProviders(day: string) {
   );
   const wantPicture = !!settings?.picture && settings.dailyPicture?.day !== day;
   const wantQuote = !!settings?.quote && settings.dailyQuote?.day !== day;
+  const [attempt, setAttempt] = useState(0);
+  const waiting = wantPicture || wantQuote;
+  useEffect(() => {
+    if (!waiting) return;
+    const timer = window.setInterval(
+      () => setAttempt((count) => count + 1),
+      RETRY_MS,
+    );
+    return () => window.clearInterval(timer);
+  }, [waiting]);
   useEffect(() => {
     if (!wantPicture) return;
     void (async () => {
@@ -41,9 +53,9 @@ export function useContentProviders(day: string) {
       });
       await contentProviders.storePicture(parsePicture(feed, day));
     })().catch(() => {
-      // Offline or unavailable: Home keeps the album background and retries after the claim window.
+      // Offline or unavailable: Home keeps the album background until the next attempt.
     });
-  }, [wantPicture, day, contentProviders]);
+  }, [wantPicture, day, contentProviders, attempt]);
   useEffect(() => {
     if (!wantQuote) return;
     void (async () => {
@@ -54,9 +66,9 @@ export function useContentProviders(day: string) {
         parseQuote(await getJson(QUOTE_FEED), day),
       );
     })().catch(() => {
-      // Offline or unavailable: Home keeps the local quote collection.
+      // Offline or unavailable: Home keeps the local quote collection until the next attempt.
     });
-  }, [wantQuote, day, contentProviders]);
+  }, [wantQuote, day, contentProviders, attempt]);
   return {
     settings,
     picture:

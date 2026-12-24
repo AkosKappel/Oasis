@@ -67,6 +67,7 @@ export function BookmarkEditor({
     ...tags,
     ...createdTags.filter((tag) => !tags.some((item) => item.id === tag.id)),
   ];
+  /** Adds the typed tag and returns the new selection, or nothing when that failed. */
   async function createTag() {
     const name = newTag.trim();
     if (!name || creatingTag) return;
@@ -76,7 +77,7 @@ export function BookmarkEditor({
     if (existing) {
       setSelectedTags((value) => [...new Set([...value, existing.id])]);
       setNewTag('');
-      return;
+      return [...new Set([...selectedTags, existing.id])];
     }
     setCreatingTag(true);
     setTagError(undefined);
@@ -90,6 +91,7 @@ export function BookmarkEditor({
       ]);
       setSelectedTags((value) => [...new Set([...value, id])]);
       setNewTag('');
+      return [...selectedTags, id];
     } catch (cause) {
       reportStorageError(cause);
       setTagError(
@@ -291,6 +293,7 @@ export function BookmarkEditor({
     }
   }
   const [savedId, setSavedId] = useState(bookmark?.id);
+  const opened = useRef(bookmark);
   async function readDetails() {
     if (!onReadDetails || !formRef.current || reading || saving || summarizing)
       return;
@@ -340,6 +343,12 @@ export function BookmarkEditor({
     const data = new FormData(event.currentTarget);
     setSaving(true);
     setError(undefined);
+    // A tag typed without pressing Add tag belongs to the bookmark too.
+    const chosenTags = newTag.trim() ? await createTag() : selectedTags;
+    if (!chosenTags) {
+      setSaving(false);
+      return;
+    }
     try {
       const id = await personalBookmarks.save(
         {
@@ -359,10 +368,17 @@ export function BookmarkEditor({
           description: String(data.get('description') ?? ''),
           isFavorite: data.get('isFavorite') === 'on',
           folderId: String(data.get('folderId') ?? ''),
-          tags: selectedTags,
+          // Tags deleted in another tab since the editor opened cannot be saved.
+          tags: chosenTags.filter(
+            (id) =>
+              !selectedTags.includes(id) ||
+              allTags.some((tag) => tag.id === id),
+          ),
         },
         savedId,
+        opened.current,
       );
+      opened.current = undefined;
       // Remember the new ID so a retry after a page-text failure edits instead of duplicating.
       setSavedId(id);
       if (keepText && pageText) await pageTexts.save(id, pageText);

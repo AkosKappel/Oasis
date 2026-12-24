@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, expect, it } from 'vitest';
 import { OasisDatabase } from './schema';
+import { createSpaceRepository } from './spaces';
 import {
   createContentProviderRepository,
   parsePicture,
@@ -85,4 +86,26 @@ it('claims each enabled source once per day and forgets cached items when turned
   await expect(
     providers.setEnabled('weather' as 'quote', true),
   ).rejects.toThrow('valid');
+});
+
+it('knows when another active space still shows the web quote', async () => {
+  const spaces = createSpaceRepository(database);
+  const work = await spaces.save('Work');
+  await providers.setEnabled('quote', true);
+  expect(await providers.quoteUsedElsewhere()).toBe(false);
+  await createContentProviderRepository(work, database).setEnabled(
+    'quote',
+    true,
+  );
+  expect(await providers.quoteUsedElsewhere()).toBe(true);
+  await spaces.remove(work);
+  expect(await providers.quoteUsedElsewhere()).toBe(false);
+});
+
+it('lets a source fetch at once after it is turned on again', async () => {
+  await providers.setEnabled('quote', true);
+  expect(await providers.claim('quote', 'd1', 1_000_000)).toBe(true);
+  await providers.setEnabled('quote', false);
+  await providers.setEnabled('quote', true);
+  expect(await providers.claim('quote', 'd1', 1_010_000)).toBe(true);
 });

@@ -137,8 +137,21 @@ export function createBookmarkRepository(
         },
       );
     },
-    async save(input: BookmarkInput, id?: string) {
+    /**
+     * `opened` is the bookmark as an editor first showed it: fields that still match it are not
+     * written, so changes made in another tab meanwhile are kept.
+     */
+    async save(input: BookmarkInput, id?: string, opened?: Bookmark) {
       const values = validateBookmark(input);
+      const changes: Partial<BookmarkInput> = opened
+        ? Object.fromEntries(
+            Object.entries(values).filter(
+              ([key, value]) =>
+                JSON.stringify(value) !==
+                JSON.stringify(opened[key as keyof BookmarkInput]),
+            ),
+          )
+        : values;
       return database.transaction(
         'rw',
         database.spaces,
@@ -147,18 +160,18 @@ export function createBookmarkRepository(
         database.tags,
         async () => {
           await requireSpace(database, spaceId);
-          if (values.folderId)
+          if (changes.folderId)
             await requireOwnedRecord(
               database.folders,
-              values.folderId,
+              changes.folderId,
               spaceId,
               'folder',
             );
-          if (values.tags) {
-            for (const tagId of values.tags)
+          if (changes.tags) {
+            for (const tagId of changes.tags)
               await requireOwnedRecord(database.tags, tagId, spaceId, 'tag');
           }
-          if ('favicon' in values || 'image' in values) {
+          if ('favicon' in changes || 'image' in changes) {
             const records = await activeInSpace(
               database.bookmarks,
               spaceId,
@@ -187,7 +200,7 @@ export function createBookmarkRepository(
               spaceId,
               'bookmark',
             );
-            await database.bookmarks.update(id, { ...values, updatedAt: now });
+            await database.bookmarks.update(id, { ...changes, updatedAt: now });
             return id;
           }
           const bookmark: Bookmark = {

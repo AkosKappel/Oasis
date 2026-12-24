@@ -115,3 +115,26 @@ it('saves, preserves and clears bounded custom icons without requiring remote me
   for (const customIcon of ['a'.repeat(17), 'a\nb', '\u202ebad'])
     expect(() => validateBookmark({ ...input, customIcon })).toThrow('icon');
 });
+
+it('keeps changes from another tab when an editor saves only what it changed', async () => {
+  const id = await repository.save({ ...input, tags: [] });
+  const [opened] = await repository.list();
+  await repository.save({ ...input, tags: [], title: 'Renamed elsewhere' }, id);
+  await repository.save(
+    {
+      ...input,
+      title: opened!.title,
+      tags: [],
+      folderId: '',
+      description: 'New description',
+      isFavorite: false,
+    },
+    id,
+    opened,
+  );
+  expect((await repository.list())[0]).toMatchObject({
+    title: 'Renamed elsewhere',
+    description: 'New description',
+    isFavorite: false,
+  });
+});

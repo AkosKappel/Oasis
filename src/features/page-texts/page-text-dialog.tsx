@@ -19,14 +19,14 @@ export function findHighlightRange(
 ) {
   const needle = phrase.trim();
   if (!needle) return;
-  const lower = text.toLowerCase(),
-    target = needle.toLowerCase();
-  for (
-    let start = lower.indexOf(target);
-    start >= 0;
-    start = lower.indexOf(target, start + 1)
-  ) {
-    const end = start + needle.length;
+  // Not toLowerCase: it changes the length of some letters (İ), which would shift the range.
+  const pattern = new RegExp(
+    needle.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&'),
+    'giu',
+  );
+  for (const match of text.matchAll(pattern)) {
+    const start = match.index,
+      end = start + match[0].length;
     if (!highlights.some((item) => start < item.end && end > item.start))
       return { start, end };
   }
