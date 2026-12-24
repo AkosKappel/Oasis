@@ -148,6 +148,7 @@ export function Home({
   const [nextChoices, setNextChoices] = useState<
     Partial<Record<ContentKind, { scope: string; id: string; seen: string[] }>>
   >({});
+  const dashboardItems = layout?.items ?? defaultDashboardItems();
   const now = useNow(session?.state === 'running');
   const focusing =
     !!session &&
@@ -514,7 +515,13 @@ export function Home({
             className="mx-auto flex w-full max-w-4xl flex-1 flex-col items-center justify-center gap-8 py-12 text-center"
           >
             <h1 className="sr-only">Oasis home</h1>
-            {(layout?.items ?? defaultDashboardItems()).map(
+            {/* With its section hidden, an open session would have no controls left. */}
+            {session &&
+              session.state !== 'ended' &&
+              !dashboardItems.some(
+                (item) => item.id === 'focus' && item.visible,
+              ) && <FocusTimer session={session} />}
+            {dashboardItems.map(
               (item) =>
                 item.visible && (
                   <div

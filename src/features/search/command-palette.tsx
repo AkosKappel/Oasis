@@ -5,7 +5,7 @@ import {
   webSearchUrl,
   type SearchEngine,
 } from '@/lib/search-engines';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { filterBookmarks } from '@/features/bookmarks/filter-bookmarks';
 import { useLibrary } from '@/features/bookmarks/use-library';
 
@@ -46,14 +46,18 @@ export function CommandPalette({
         previous.focus();
     };
   }, []);
-  const bookmarks = library
-    ? filterBookmarks(library.bookmarks, library.folders, library.tags, {
-        query,
-        favoritesOnly: false,
-        folderId: '',
-        tagId: '',
-      }).slice(0, 20)
-    : [];
+  const bookmarks = useMemo(
+    () =>
+      library
+        ? filterBookmarks(library.bookmarks, library.folders, library.tags, {
+            query,
+            favoritesOnly: false,
+            folderId: '',
+            tagId: '',
+          }).slice(0, 20)
+        : [],
+    [library, query],
+  );
   const actions = [
     { id: 'home', title: 'Go to Home', url: '#' },
     { id: 'library', title: 'Go to Library', url: '#library' },

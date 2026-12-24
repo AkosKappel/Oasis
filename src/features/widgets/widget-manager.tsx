@@ -3,7 +3,7 @@ import { TaskListDialog } from './task-list';
 import { downloadWidgetText } from './download-text';
 import { useSpaceRepositories } from '@/features/spaces/space-context';
 import { WeatherSettingsPanel } from '@/features/weather/weather-settings';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import {
   localDateTime,
@@ -30,6 +30,7 @@ export function WidgetManager({
   const [kind, setKind] = useState<HomeWidget['kind']>('clock');
   const [text, setText] = useState('');
   const [label, setLabel] = useState('');
+  const labelInput = useRef<HTMLInputElement>(null);
   const [zone, setZone] = useState('UTC');
   const [deadline, setDeadline] = useState('');
   const [visible, setVisible] = useState(true);
@@ -149,6 +150,7 @@ export function WidgetManager({
           <label className="field">
             Widget label
             <input
+              ref={labelInput}
               value={label}
               onChange={(event) => setLabel(event.target.value)}
               required
@@ -259,6 +261,7 @@ export function WidgetManager({
                 disabled={busy}
                 onClick={() => {
                   setEditing(widget);
+                  labelInput.current?.focus();
                   setKind(widget.kind);
                   setLabel(widget.label);
                   setVisible(widget.visible);

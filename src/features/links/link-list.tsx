@@ -1,4 +1,10 @@
-import { useRef, useState, type DragEvent } from 'react';
+import {
+  useId,
+  useRef,
+  useState,
+  type DragEvent,
+  type KeyboardEvent,
+} from 'react';
 import {
   ArrowUp,
   ArrowDown,
@@ -60,7 +66,7 @@ export function LinkList({
     if (!id || busy) return;
     event.preventDefault();
     const before = after
-      ? (visible[index + 1]?.id ?? null)
+      ? (bookmarks[index + 1]?.id ?? null)
       : visible[index]!.id;
     if (before === id) return;
     if (accepts) void onMove(id, before, folderId);
@@ -137,26 +143,32 @@ export function LinkList({
                 </span>
               </TrackedBookmarkLink>
               {organizing ? (
+                // Not `disabled`: that would drop the focus while the new order is saved.
                 <span className="flex shrink-0">
                   <button
                     type="button"
-                    disabled={busy || index === 0}
+                    aria-disabled={busy || index === 0}
                     aria-label={`Move ${bookmark.title} up`}
-                    className="rounded p-1.5 disabled:opacity-30"
-                    onClick={() =>
-                      void onMove(bookmark.id, bookmarks[index - 1]!.id)
-                    }
+                    className="rounded p-1.5 aria-disabled:opacity-30"
+                    onClick={() => {
+                      const previous = bookmarks[index - 1];
+                      if (previous) void onMove(bookmark.id, previous.id);
+                    }}
                   >
                     <ArrowUp className="size-3.5" aria-hidden="true" />
                   </button>
                   <button
                     type="button"
-                    disabled={busy || index === bookmarks.length - 1}
+                    aria-disabled={busy || index === bookmarks.length - 1}
                     aria-label={`Move ${bookmark.title} down`}
-                    className="rounded p-1.5 disabled:opacity-30"
-                    onClick={() =>
-                      void onMove(bookmark.id, bookmarks[index + 2]?.id ?? null)
-                    }
+                    className="rounded p-1.5 aria-disabled:opacity-30"
+                    onClick={() => {
+                      if (index < bookmarks.length - 1)
+                        void onMove(
+                          bookmark.id,
+                          bookmarks[index + 2]?.id ?? null,
+                        );
+                    }}
                   >
                     <ArrowDown className="size-3.5" aria-hidden="true" />
                   </button>
@@ -199,7 +211,26 @@ function LinkMenu({
   onFavorite,
 }: { bookmark: Bookmark } & LinkActions) {
   const menu = useRef<HTMLDivElement>(null);
-  const id = `link-menu-${bookmark.id}`;
+  const trigger = useRef<HTMLButtonElement>(null);
+  // Not the bookmark's ID: a search can list the same bookmark in several sections.
+  const id = useId();
+  function moveFocus(event: KeyboardEvent<HTMLDivElement>) {
+    const items = [
+      ...event.currentTarget.querySelectorAll<HTMLElement>('[role=menuitem]'),
+    ];
+    const index = items.indexOf(event.target as HTMLElement);
+    const next = {
+      ArrowDown: (index + 1) % items.length,
+      ArrowUp: (index - 1 + items.length) % items.length,
+      Home: 0,
+      End: items.length - 1,
+    }[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    // The panel around the menu moves between links with the same keys.
+    event.stopPropagation();
+    items[next]?.focus();
+  }
   function run(action: () => void) {
     menu.current?.hidePopover();
     action();
@@ -207,6 +238,7 @@ function LinkMenu({
   return (
     <>
       <button
+        ref={trigger}
         type="button"
         popoverTarget={id}
         aria-label={`More actions for ${bookmark.title}`}
@@ -227,6 +259,21 @@ function LinkMenu({
         id={id}
         popover="auto"
         role="menu"
+        onBeforeToggle={(event) => {
+          // Browsers do not return the focus from a popover inside another popover.
+          if (
+            event.newState === 'closed' &&
+            event.currentTarget.contains(document.activeElement)
+          )
+            trigger.current?.focus();
+        }}
+        onToggle={(event) => {
+          if (event.newState === 'open')
+            event.currentTarget
+              .querySelector<HTMLElement>('[role=menuitem]')
+              ?.focus();
+        }}
+        onKeyDown={moveFocus}
         aria-label={`Actions for ${bookmark.title}`}
         className="glass-panel m-0 w-52 rounded-lg border border-border bg-background p-1 text-foreground shadow-xl"
         style={{ position: 'fixed', right: 'auto', bottom: 'auto' }}

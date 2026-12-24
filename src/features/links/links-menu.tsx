@@ -1,5 +1,5 @@
 import { useLibraryPreferences } from '@/features/bookmarks/use-library-preferences';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   Link as LinkIcon,
@@ -128,13 +128,17 @@ export function LinksMenu({
       setOrderError(failure);
     }
   }
-  const groups = linkGroups(
-    bookmarks ?? [],
-    folders,
-    tags,
-    query,
-    activeTag,
-    preferences.folderOrder === 'manual',
+  const groups = useMemo(
+    () =>
+      linkGroups(
+        bookmarks ?? [],
+        folders,
+        tags,
+        query,
+        activeTag,
+        preferences.folderOrder === 'manual',
+      ),
+    [bookmarks, folders, tags, query, activeTag, preferences.folderOrder],
   );
   const count = groups.count;
   async function move(

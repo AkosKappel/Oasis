@@ -147,6 +147,12 @@ export function IconPicker({
             value={query}
             placeholder="Search icons"
             onChange={(event) => setQuery(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key !== 'Enter') return;
+              // Enter picks the first match instead of submitting the surrounding form.
+              event.preventDefault();
+              if (query.trim() && matches[0]) choose(matches[0][0]);
+            }}
             className="w-full rounded-md border border-border bg-surface px-2 py-1.5 text-sm font-normal"
           />
         </label>

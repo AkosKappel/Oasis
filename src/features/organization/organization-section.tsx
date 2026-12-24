@@ -1,6 +1,6 @@
 import { reportStorageError } from '@/database/storage-health';
 import { IconPicker } from '@/components/icon-picker';
-import { useState, type SubmitEvent } from 'react';
+import { useRef, useState, type SubmitEvent } from 'react';
 import { Pencil, Trash2 } from 'lucide-react';
 import { descendantFolderIds, folderOptions } from './folder-tree';
 import { Button } from '@/components/ui/button';
@@ -41,6 +41,7 @@ export function OrganizationSection({
   const [color, setColor] = useState('#286443');
   const [icon, setIcon] = useState('');
   const [error, setError] = useState<string>();
+  const nameInput = useRef<HTMLInputElement>(null);
   const options = folderOptions(items);
   const paths = new Map(options.map((folder) => [folder.id, folder.path]));
   const blockedParents = editingId
@@ -65,6 +66,8 @@ export function OrganizationSection({
     try {
       await onSave(name, color, editingId, parentId, icon);
       reset();
+      // Ready for the next one, once the form is enabled again.
+      requestAnimationFrame(() => nameInput.current?.focus());
     } catch (cause) {
       reportStorageError(cause);
       setError(
@@ -120,6 +123,7 @@ export function OrganizationSection({
           <label className="field min-w-0 flex-1">
             {editingId ? `Rename ${kind}` : `New ${kind} name`}
             <input
+              ref={nameInput}
               required
               maxLength={80}
               value={name}
@@ -224,6 +228,7 @@ export function OrganizationSection({
                   setColor(item.color ?? '#286443');
                   setIcon(item.icon ?? '');
                   setError(undefined);
+                  nameInput.current?.focus();
                 }}
               >
                 <Pencil className="size-4" aria-hidden="true" />

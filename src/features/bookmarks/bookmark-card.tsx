@@ -214,23 +214,26 @@ export function BookmarkCard({
             : 'mt-auto flex flex-wrap justify-end gap-1 pt-5'
         }
       >
-        {onMoveUp && (
+        {/* Not `disabled`: that would drop the focus while the new order is saved. */}
+        {(onMoveUp || onMoveDown) && (
           <Button
             variant="outline"
             size="sm"
-            disabled={organizingBusy}
+            aria-disabled={organizingBusy || !onMoveUp}
             onClick={onMoveUp}
+            className="aria-disabled:opacity-50"
             aria-label={`Move up: ${bookmark.title}`}
           >
             Move up
           </Button>
         )}
-        {onMoveDown && (
+        {(onMoveUp || onMoveDown) && (
           <Button
             variant="outline"
             size="sm"
-            disabled={organizingBusy}
+            aria-disabled={organizingBusy || !onMoveDown}
             onClick={onMoveDown}
+            className="aria-disabled:opacity-50"
             aria-label={`Move down: ${bookmark.title}`}
           >
             Move down

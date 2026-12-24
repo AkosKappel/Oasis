@@ -27,13 +27,19 @@ export function NoteEditor({
         });
     };
   }, []);
+  function mayClose() {
+    return (
+      text === widget.text ||
+      window.confirm('Discard your changes to this note?')
+    );
+  }
   return (
     <dialog
       ref={ref}
       className="editor"
       aria-labelledby="note-editor-title"
       onCancel={(event) => {
-        if (busy) event.preventDefault();
+        if (busy || !mayClose()) event.preventDefault();
       }}
       onClose={onClose}
     >
@@ -85,7 +91,9 @@ export function NoteEditor({
             type="button"
             variant="outline"
             disabled={busy}
-            onClick={onClose}
+            onClick={() => {
+              if (mayClose()) onClose();
+            }}
           >
             Cancel
           </Button>

@@ -17,9 +17,8 @@ export function BookmarkNotesEditor({
   const { personalBookmarkNotes } = useSpaceRepositories();
   const ref = useRef<HTMLDialogElement>(null),
     previous = useRef(document.activeElement);
-  const [draft, setDraft] = useState(
-      (bookmark.notes ?? '').replace(/\r\n?/g, '\n'),
-    ),
+  const saved = (bookmark.notes ?? '').replace(/\r\n?/g, '\n');
+  const [draft, setDraft] = useState(saved),
     [busy, setBusy] = useState(false),
     [error, setError] = useState<string>();
   useEffect(() => {
@@ -30,6 +29,11 @@ export function BookmarkNotesEditor({
         focused.focus();
     };
   }, []);
+  function mayClose() {
+    return (
+      draft === saved || window.confirm('Discard your changes to this note?')
+    );
+  }
   return (
     <dialog
       ref={ref}
@@ -37,7 +41,7 @@ export function BookmarkNotesEditor({
       aria-labelledby="notes-title"
       onClose={onClose}
       onCancel={(event) => {
-        if (busy) event.preventDefault();
+        if (busy || !mayClose()) event.preventDefault();
       }}
     >
       <h2 id="notes-title" className="text-2xl font-semibold">
@@ -108,7 +112,9 @@ export function BookmarkNotesEditor({
             type="button"
             variant="outline"
             disabled={busy}
-            onClick={onClose}
+            onClick={() => {
+              if (mayClose()) onClose();
+            }}
           >
             Cancel
           </Button>

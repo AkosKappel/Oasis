@@ -39,7 +39,11 @@ function AppContent() {
   const [setupDismissed, setSetupDismissed] = useState(false);
   const [settingsPage, setSettingsPage] = useState<SettingsPage>();
   const [focusOpen, setFocusOpen] = useState(false);
-  const [route, setRoute] = useState(() => window.location.hash);
+  // Counts visits, because Library drops `?add=` from the address without a hashchange event.
+  const [{ route, visit }, setRoute] = useState(() => ({
+    route: window.location.hash,
+    visit: 0,
+  }));
   const [search, setSearch] = useState<{ query: string }>();
   useEffect(() => {
     function shortcut(event: KeyboardEvent) {
@@ -54,7 +58,11 @@ function AppContent() {
     return () => window.removeEventListener('keydown', shortcut);
   }, []);
   useEffect(() => {
-    const navigate = () => setRoute(window.location.hash);
+    const navigate = () =>
+      setRoute((current) => ({
+        route: window.location.hash,
+        visit: current.visit + 1,
+      }));
     window.addEventListener('hashchange', navigate);
     return () => window.removeEventListener('hashchange', navigate);
   }, []);
@@ -63,7 +71,7 @@ function AppContent() {
       <StorageRecovery onManageImages={() => setSettingsPage('albums')} />
       {route.split('?')[0] === '#library' ? (
         <BookmarkLibrary
-          key={route}
+          key={visit}
           onSettings={setSettingsPage}
           initialQuery={new URLSearchParams(route.split('?')[1]).get('q') ?? ''}
           initialAddUrl={

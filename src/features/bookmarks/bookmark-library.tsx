@@ -56,6 +56,7 @@ import { useLibrary } from './use-library';
 import { filterBookmarks } from './filter-bookmarks';
 import { OrganizationManager } from '@/features/organization/organization-manager';
 import { OrganizationFilters } from '@/features/organization/organization-filters';
+import { counted } from '@/lib/utils';
 
 const NO_SAVED_TEXTS = new Set<string>();
 export function BookmarkLibrary({
@@ -212,15 +213,18 @@ export function BookmarkLibrary({
     };
   }, [textQuery, savedTexts, pageTexts]);
   const [relatedTo, setRelatedTo] = useState<Bookmark>();
+  const related = useMemo(
+    () =>
+      relatedTo && relatedBookmarks(relatedTo, bookmarks ?? [], folders, tags),
+    [relatedTo, bookmarks, folders, tags],
+  );
   const visible = useMemo(() => {
     if (!filtered) return undefined;
-    if (!relatedTo) return sortBookmarks(filtered, preferences.sort);
+    if (!related) return sortBookmarks(filtered, preferences.sort);
     // Related mode keeps the similarity order and the active filters.
     const allowed = new Set(filtered.map((bookmark) => bookmark.id));
-    return relatedBookmarks(relatedTo, bookmarks ?? [], folders, tags).filter(
-      (bookmark) => allowed.has(bookmark.id),
-    );
-  }, [filtered, preferences.sort, relatedTo, bookmarks, folders, tags]);
+    return related.filter((bookmark) => allowed.has(bookmark.id));
+  }, [filtered, preferences.sort, related]);
   const displayed = visible?.slice(0, resultLimit);
   async function savePreferences(patch: Partial<LibraryPreferences>) {
     if (savingPreferences) return;
@@ -274,7 +278,7 @@ export function BookmarkLibrary({
       await applyBulk({ kind: 'delete' });
       offer(
         ids.map((id) => ({ id, kind: 'bookmark' })),
-        `${ids.length} bookmarks`,
+        counted(ids.length, 'bookmark'),
       );
     } catch (cause) {
       reportStorageError(cause);
@@ -306,11 +310,7 @@ export function BookmarkLibrary({
     !folderId &&
     !tagId &&
     collection === 'all';
-  async function organize(
-    action: () => Promise<unknown>,
-    message: string,
-    focusBookmark?: string,
-  ) {
+  async function organize(action: () => Promise<unknown>, message: string) {
     if (organizationBusy) return;
     setOrganizationBusy(true);
     setError(undefined);
@@ -318,15 +318,8 @@ export function BookmarkLibrary({
     try {
       await action();
       storageWriteSucceeded();
-      clearSelection();
+      setSelected(new Set());
       setOrganizationMessage(message);
-      if (focusBookmark)
-        requestAnimationFrame(() => {
-          const row = [
-            ...document.querySelectorAll<HTMLElement>('[data-bookmark-id]'),
-          ].find((item) => item.dataset.bookmarkId === focusBookmark);
-          row?.querySelector('a')?.focus();
-        });
     } catch (cause) {
       reportStorageError(cause);
       setError(
@@ -969,7 +962,7 @@ export function BookmarkLibrary({
                 Opening your library…
               </p>
             )}
-            {visible?.length === 0 && (
+            {visible?.length === 0 && !relatedTo && (
               <section className="flex flex-col items-center py-20 text-center">
                 <BookmarkIcon
                   className="mb-5 size-10 text-primary-content"
@@ -1107,7 +1100,8 @@ export function BookmarkLibrary({
             {!!visible?.length && (
               <div className="mt-6 flex flex-wrap items-center gap-3">
                 <p role="status" className="text-sm text-muted-foreground">
-                  Showing {displayed?.length} of {visible.length} bookmarks
+                  Showing {displayed?.length} of{' '}
+                  {counted(visible.length, 'bookmark')}
                 </p>
                 {resultLimit < visible.length && (
                   <Button

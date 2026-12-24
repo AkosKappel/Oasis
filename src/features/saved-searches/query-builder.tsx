@@ -14,8 +14,32 @@ export function QueryBuilder({
 }) {
   const [filters, setFilters] = useState(emptyQueryFilters),
     [error, setError] = useState<string>();
+  function apply() {
+    try {
+      onApply(buildSearchQuery(filters, folders, tags));
+      setError(undefined);
+    } catch (cause) {
+      setError(
+        cause instanceof Error
+          ? cause.message
+          : 'These filters could not be applied.',
+      );
+    }
+  }
   return (
-    <details className="rounded-lg border border-border p-3">
+    <details
+      className="rounded-lg border border-border p-3"
+      onKeyDown={(event) => {
+        // Enter applies the filters instead of saving the surrounding form without them.
+        if (
+          event.key !== 'Enter' ||
+          !(event.target instanceof HTMLInputElement)
+        )
+          return;
+        event.preventDefault();
+        apply();
+      }}
+    >
       <summary className="cursor-pointer text-sm font-medium">
         Build with filters
       </summary>
@@ -91,22 +115,7 @@ export function QueryBuilder({
         />
         Favorites only
       </label>
-      <Button
-        type="button"
-        variant="outline"
-        onClick={() => {
-          try {
-            onApply(buildSearchQuery(filters, folders, tags));
-            setError(undefined);
-          } catch (cause) {
-            setError(
-              cause instanceof Error
-                ? cause.message
-                : 'These filters could not be applied.',
-            );
-          }
-        }}
-      >
+      <Button type="button" variant="outline" onClick={apply}>
         Apply filters to query
       </Button>
       {error && (

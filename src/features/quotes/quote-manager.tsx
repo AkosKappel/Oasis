@@ -1,9 +1,10 @@
 import { useSpaceRepositories } from '@/features/spaces/space-context';
 import { reportStorageError } from '@/database/storage-health';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { validateQuoteArchive } from '@/database/quotes';
 import { useQuotes } from './use-quotes';
+import { counted } from '@/lib/utils';
 export function QuoteManager({ onClose }: { onClose: () => void }) {
   const { personalQuotes } = useSpaceRepositories();
   const { data, error: loadError } = useQuotes();
@@ -36,6 +37,8 @@ export function QuoteManager({ onClose }: { onClose: () => void }) {
       setBusy(false);
     }
   }
+  const nameInput = useRef<HTMLInputElement>(null),
+    quoteInput = useRef<HTMLTextAreaElement>(null);
   return (
     <section aria-labelledby="quotes-title" aria-busy={busy}>
       <div className="flex items-center justify-between gap-4">
@@ -67,6 +70,7 @@ export function QuoteManager({ onClose }: { onClose: () => void }) {
         <label className="field min-w-0 flex-1">
           {editingCollection ? 'Collection name' : 'New collection name'}
           <input
+            ref={nameInput}
             maxLength={80}
             required
             disabled={busy}
@@ -120,6 +124,7 @@ export function QuoteManager({ onClose }: { onClose: () => void }) {
               onClick={() => {
                 setName(collection.name);
                 setEditingCollection(collection.id);
+                nameInput.current?.focus();
               }}
             >
               Rename collection
@@ -188,6 +193,7 @@ export function QuoteManager({ onClose }: { onClose: () => void }) {
             <label className="field">
               Quote
               <textarea
+                ref={quoteInput}
                 required
                 rows={3}
                 maxLength={500}
@@ -251,6 +257,7 @@ export function QuoteManager({ onClose }: { onClose: () => void }) {
                         setEditingQuote(quote.id);
                         setText(quote.text);
                         setAuthor(quote.author);
+                        quoteInput.current?.focus();
                       }}
                     >
                       Edit
@@ -316,7 +323,7 @@ export function QuoteManager({ onClose }: { onClose: () => void }) {
                 );
                 if (
                   !window.confirm(
-                    `Restore ${archive.quotes.length} quotes? Existing records stay unchanged.`,
+                    `Restore ${counted(archive.quotes.length, 'quote')}? Existing records stay unchanged.`,
                   )
                 )
                   return;

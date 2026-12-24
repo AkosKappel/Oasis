@@ -66,6 +66,12 @@ test('edits a Home note directly and keeps conflict drafts without nested task d
     ).violations,
   ).toEqual([]);
   await page.screenshot({ path: testInfo.outputPath('note-direct-edit.png') });
+  // Leaving a draft asks first: the default answer keeps it open.
+  await editor.getByRole('button', { name: 'Cancel', exact: true }).click();
+  await expect(
+    editor.getByRole('textbox', { name: 'Note text', exact: true }),
+  ).toHaveValue('An unsaved draft.');
+  page.once('dialog', (confirmation) => confirmation.accept());
   await editor.getByRole('button', { name: 'Cancel', exact: true }).click();
   await expect(article).toContainText('A newer note from another tab.');
   await other.close();

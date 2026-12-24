@@ -57,6 +57,7 @@ test('edits searchable plain-text notes and preserves drafts during a concurrent
     'Notes changed in another tab',
   );
   await expect(input).toHaveValue('My unsaved draft');
+  page.once('dialog', (confirmation) => confirmation.accept());
   await dialog.getByRole('button', { name: 'Cancel', exact: true }).click();
   await noteButton.click();
   await expect(input).toHaveValue('Updated from another tab');
