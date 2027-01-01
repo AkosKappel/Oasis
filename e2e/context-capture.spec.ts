@@ -42,6 +42,7 @@ test('opens the context-capture editor, scrubs its request and saves to Library'
   expect(manifest.permissions).toEqual([
     'activeTab',
     'contextMenus',
+    'unlimitedStorage',
     'favicon',
   ]);
   expect(manifest.commands).toHaveProperty('oasis-save-page');

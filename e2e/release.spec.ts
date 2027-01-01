@@ -22,6 +22,7 @@ test('verifies packaged assets and captures store previews with sample data', as
     'activeTab',
     'contextMenus',
     'favicon',
+    'unlimitedStorage',
   ]);
   expect(manifest.optional_permissions).toEqual(['scripting', 'tabs']);
   expect(manifest.host_permissions ?? []).toEqual([]);

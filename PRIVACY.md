@@ -32,6 +32,7 @@ In Chrome, Settings → On-device AI can download Chrome's built-in AI model on 
 
 - `activeTab`: read a page’s title and URL when you explicitly capture it through the extension toolbar or shortcut.
 - `contextMenus`: offer Save to Oasis actions for pages and links. Capture opens an editable confirmation page before saving.
+- `unlimitedStorage`: keep your library in this browser from being cleared when the disk is nearly full. It gives no access to sites or other data.
 - `favicon` (Chrome and Edge): show a saved site's icon from the browser's local favicon cache. No request is sent to the site.
 - Optional `tabs`: preview the current window for explicit session saving. Tabs are not observed in the background.
 - Optional `scripting`: read page details only after an explicit toolbar-capture action, using temporary `activeTab` access. Remove access in capture or browser extension settings; saved local images remain until removed.

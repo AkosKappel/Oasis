@@ -39,7 +39,7 @@ Oasis is a Chromium Manifest V3 extension built with WXT and React. WXT generate
 
 ## Permissions
 
-The manifest declares `activeTab` so the toolbar popup can read the current page title and URL after a user opens it. An event-driven background worker registers context menus and a capture command. No persistent content script is registered. Chromium builds also declare `favicon`, which lets link icons fall back to the browser's own cached favicon for a URL (served from `_favicon/`, with no request to the site); Firefox has no equivalent and uses the title initial. Optional weather and explicit toolbar page details are the network features described below. Record any additional permission in [DECISIONS.md](DECISIONS.md).
+The manifest declares `activeTab` so the toolbar popup can read the current page title and URL after a user opens it. An event-driven background worker registers context menus and a capture command. No persistent content script is registered. Chromium builds also declare `favicon`, which lets link icons fall back to the browser's own cached favicon for a URL (served from `_favicon/`, with no request to the site); Firefox has no equivalent and uses the title initial. `unlimitedStorage` exempts IndexedDB, the only copy of the library, from the browser's eviction under disk pressure. Optional weather and explicit toolbar page details are the network features described below. Record any additional permission in [DECISIONS.md](DECISIONS.md).
 
 ## Appearance
 

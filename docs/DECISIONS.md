@@ -485,3 +485,7 @@ The sample runner is a Vite page served by `pnpm eval:ai`, not an extension page
 ## 2026-12-23: Bookmark edits save only the changed fields
 
 Saving the bookmark editor used to write every field, which undid a change made in another tab while the editor was open. The editor now passes the bookmark it opened, and the repository writes only the fields that differ from it. A revision check, as notes and widgets use, was rejected: opening a bookmark or moving it also updates the record, so ordinary use would raise conflicts that do not concern the user. Two tabs editing the same field still keep the later save.
+
+## 2027-01-01: Unlimited storage keeps the library from being evicted
+
+IndexedDB is best-effort storage by default: under disk pressure the browser may clear a whole origin, and Oasis holds the only copy of the library. The `unlimitedStorage` permission exempts an extension from quota and eviction, and Chrome lists no install warning for it. `navigator.storage.persist()` was the alternative; it must run on a page before it protects anything and the browser may refuse it.

@@ -30,6 +30,7 @@ export default defineConfig({
     permissions: [
       'activeTab',
       'contextMenus',
+      'unlimitedStorage',
       ...(browser === 'firefox' ? [] : ['favicon']),
     ],
     optional_permissions: ['scripting', 'tabs'],
