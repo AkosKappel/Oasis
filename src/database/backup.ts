@@ -1,6 +1,6 @@
 import { assertBookmarkMediaBudget } from './bookmark-media';
 import { db, type OasisDatabase } from './schema';
-import { requireSpace, activeInSpace } from './records';
+import { requireSpace, activeInSpace, newArchiveRecords } from './records';
 import { validateBookmark, validateIcon } from './bookmarks';
 import type { Bookmark, Folder, Tag } from '@/types/entities';
 
@@ -260,35 +260,53 @@ export function createBackupRepository(
         database.tags,
         async () => {
           await requireSpace(database, spaceId);
-          const additions: Pick<Backup, 'bookmarks' | 'folders' | 'tags'> = {
-            bookmarks: [],
-            folders: [],
-            tags: [],
-          };
-          let kept = 0;
-          for (const key of ['folders', 'tags', 'bookmarks'] as const) {
-            const records = backup[key];
-            const existingRecords = await database[key].bulkGet(
-              records.map((record) => record.id),
-            );
-            for (const [index, record] of records.entries()) {
-              const existing = existingRecords[index];
-              if (existing) {
-                if (
-                  existing.spaceId !== spaceId ||
-                  existing.deletedAt !== undefined
-                )
-                  throw new Error(
-                    'A backup ID belongs to a deleted item or another space. Restore into a fresh Oasis profile.',
-                  );
-                kept++;
-              } else {
-                // The key selects matching record types from both collections.
-                (additions[key] as (typeof record)[]).push(record);
-              }
-            }
-          }
           const current = await snapshot();
+          const foreign =
+            'A backup ID belongs to another space. Restore into a fresh Oasis profile.';
+          const folders = await newArchiveRecords(
+            database.folders,
+            backup.folders,
+            spaceId,
+            foreign,
+          );
+          const tags = await newArchiveRecords(
+            database.tags,
+            backup.tags,
+            spaceId,
+            foreign,
+          );
+          const activeIds = new Set(
+            [...current.folders, ...folders, ...current.tags, ...tags].map(
+              (record) => record.id,
+            ),
+          );
+          const bookmarks = await newArchiveRecords(
+            database.bookmarks,
+            backup.bookmarks,
+            spaceId,
+            foreign,
+            undefined,
+            // The copy in Trash can be newer than the backup, so its content wins.
+            (deleted, record) => ({
+              ...record,
+              ...deleted,
+              spaceId: record.spaceId,
+              deletedAt: undefined,
+              favicon: deleted.favicon ?? record.favicon,
+              image: deleted.image ?? record.image,
+              folderId:
+                deleted.folderId && activeIds.has(deleted.folderId)
+                  ? deleted.folderId
+                  : record.folderId,
+              tags: [
+                ...new Set([
+                  ...deleted.tags.filter((tagId) => activeIds.has(tagId)),
+                  ...record.tags,
+                ]),
+              ],
+            }),
+          );
+          const additions = { folders, tags, bookmarks };
           validateBackup({
             ...current,
             folders: [...current.folders, ...additions.folders],
@@ -299,21 +317,23 @@ export function createBackupRepository(
             [...current.bookmarks, ...additions.bookmarks],
             current.bookmarks,
           );
-          await database.folders.bulkAdd(
+          await database.folders.bulkPut(
             additions.folders.map((record) => ({ ...record, spaceId })),
           );
-          await database.tags.bulkAdd(
+          await database.tags.bulkPut(
             additions.tags.map((record) => ({ ...record, spaceId })),
           );
-          await database.bookmarks.bulkAdd(
+          await database.bookmarks.bulkPut(
             additions.bookmarks.map((record) => ({ ...record, spaceId })),
           );
+          const added = folders.length + tags.length + bookmarks.length;
           return {
-            added:
-              additions.bookmarks.length +
-              additions.folders.length +
-              additions.tags.length,
-            kept,
+            added,
+            kept:
+              backup.folders.length +
+              backup.tags.length +
+              backup.bookmarks.length -
+              added,
           };
         },
       );

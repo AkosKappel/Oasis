@@ -41,7 +41,7 @@
 ## 2026-11-14: portable Personal-space backups
 
 - Export versioned Oasis JSON containing active bookmarks, folders and tags, including stable IDs and metadata. Deleted records, settings and other spaces are excluded.
-- Restore adds missing records and keeps existing active records with the same ID unchanged. IDs owned by another space or by a deleted record stop the restore; restoring deleted IDs requires a fresh browser profile.
+- Restore adds missing records and keeps existing active records with the same ID unchanged. IDs owned by another space stop the restore. Deleted IDs did too until 2027-01-01.
 - Validate the complete file and the resulting merged library, including unique names, ownership, references, safe bookmark URLs and folder cycles. Commit all additions in one Dexie transaction or roll them all back.
 - Limit import files to 10 MB. Preview counts before the explicit Restore action. Browser bookmark HTML is a separate B-06 feature.
 
@@ -99,7 +99,7 @@
 
 - Dexie v4 adds quote collections, plain-text quote entries and display preferences. Quotes are optional, selected explicitly, and rotate with the same local-day helper as images.
 - Allow up to 50 collections and 2,000 entries, with 500 characters per quote and 120 per optional author. All writes check active space/collection ownership and retain deletion tombstones.
-- Provide a separate small quote archive with IDs and relationships. Validate the whole graph before additive atomic restore, preserve existing active records and reject deleted/cross-space ID collisions.
+- Provide a separate small quote archive with IDs and relationships. Validate the whole graph before additive atomic restore, preserve existing active records and reject cross-space ID collisions. Deleted IDs were rejected too until 2027-01-01.
 - Custom entries need no API or network permission. Provider quotes remain a later integration with attribution and content-rights checks documented in API-SOURCES.md.
 
 ## 2026-11-14: Library list view and sorting
@@ -489,3 +489,7 @@ Saving the bookmark editor used to write every field, which undid a change made 
 ## 2027-01-01: Unlimited storage keeps the library from being evicted
 
 IndexedDB is best-effort storage by default: under disk pressure the browser may clear a whole origin, and Oasis holds the only copy of the library. The `unlimitedStorage` permission exempts an extension from quota and eviction, and Chrome lists no install warning for it. `navigator.storage.persist()` was the alternative; it must run on a page before it protects anything and the browser may refuse it.
+
+## 2027-01-01: Restoring a backup brings deleted items back
+
+One deleted folder, tag, image or quote used to stop the restore of every older backup, and the only way out was a fresh profile. It also broke the advice to export an album backup and then remove images. The rule protected tombstones for a future sync, but Trash has restored bookmarks under their old IDs since 2026-11-16, and for sync a return with a newer `updatedAt` is an ordinary change. Restore now writes deleted records again. Folders, tags, albums, images and quotes come from the backup, because nothing of theirs can be recovered from the app after deletion. A bookmark in Trash can be newer than the backup, so it keeps its own text and only takes what it lacks: folder, tags and the saved images that deletion released. Giving returned records new IDs was rejected, because restoring the same file twice would duplicate them. Active records still stay as they are, so a bookmark does not move back into a returned folder by itself.

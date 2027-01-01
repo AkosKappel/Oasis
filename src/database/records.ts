@@ -56,7 +56,11 @@ export function activeInSpace<
     .filter((record) => record.deletedAt === undefined);
 }
 
-/** Returns the archive records missing from the database; throws when an existing ID belongs to another space, a deleted record or another parent. */
+/**
+ * Returns the archive records to write: missing ones, and deleted ones as
+ * `revive` brings them back. Throws when an existing ID belongs to another
+ * space or another parent.
+ */
 export async function newArchiveRecords<
   T extends RecordMetadata & { spaceId: string },
   TInsert,
@@ -66,18 +70,23 @@ export async function newArchiveRecords<
   spaceId: string,
   message: string,
   sameParent: (existing: T, record: T) => boolean = () => true,
+  revive: (deleted: T, record: T) => T = (_deleted, record) => record,
 ): Promise<T[]> {
   const existing = await table.bulkGet(records.map((record) => record.id));
-  return records.filter((record, index) => {
+  return records.flatMap((record, index) => {
     const found = existing[index];
-    if (!found) return true;
-    if (
-      found.spaceId !== spaceId ||
-      found.deletedAt !== undefined ||
-      !sameParent(found, record)
-    )
-      throw new Error(message);
-    return false;
+    if (!found) return [record];
+    if (found.spaceId !== spaceId) throw new Error(message);
+    if (found.deletedAt !== undefined)
+      return [
+        {
+          ...revive(found, record),
+          // Newer than the deletion, so the return is the latest change.
+          updatedAt: Math.max(Date.now(), found.updatedAt + 1),
+        },
+      ];
+    if (!sameParent(found, record)) throw new Error(message);
+    return [];
   });
 }
 

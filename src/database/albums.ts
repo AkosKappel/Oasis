@@ -385,10 +385,10 @@ export function createAlbumRepository(
             albums: albums.map((record) => ({ ...record, spaceId: 'default' })),
             images: images.map((record) => ({ ...record, spaceId: 'default' })),
           });
-          await database.albums.bulkAdd(
+          await database.albums.bulkPut(
             additions.albums.map((record) => ({ ...record, spaceId })),
           );
-          await database.albumImages.bulkAdd(
+          await database.albumImages.bulkPut(
             additions.images.map((record) => ({ ...record, spaceId })),
           );
           return additions;

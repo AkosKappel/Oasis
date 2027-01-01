@@ -339,10 +339,10 @@ export function createQuoteRepository(
             })),
             quotes: quotes.map((record) => ({ ...record, spaceId: 'default' })),
           });
-          await database.quoteCollections.bulkAdd(
+          await database.quoteCollections.bulkPut(
             addedCollections.map((record) => ({ ...record, spaceId })),
           );
-          await database.quotes.bulkAdd(
+          await database.quotes.bulkPut(
             addedQuotes.map((record) => ({ ...record, spaceId })),
           );
         },

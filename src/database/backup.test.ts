@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { createOrganizationRepository } from './organization';
 import { OasisDatabase } from './schema';
 import {
   createBackupRepository,
@@ -127,7 +128,7 @@ describe('transactional restore', () => {
     expect(await database.bookmarks.count()).toBe(0);
     expect(await database.tags.count()).toBe(0);
   });
-  it('protects tombstones and rejects name conflicts in the merged library', async () => {
+  it('rejects name conflicts in the merged library', async () => {
     await database.transaction('rw', database.folders, () =>
       database.folders.add({ ...fixture().folders[0]!, id: 'local' }),
     );
@@ -137,11 +138,50 @@ describe('transactional restore', () => {
       database.folders.update('local', { deletedAt: 3 }),
     );
     await repository.restore(fixture());
-    await database.transaction('rw', database.bookmarks, () =>
-      database.bookmarks.update('bookmark', { deletedAt: 3 }),
+    expect((await repository.export()).folders[0]?.id).toBe('folder');
+  });
+  it('brings back a deleted folder and tag without blocking the rest', async () => {
+    await repository.restore(fixture());
+    const organization = createOrganizationRepository('default', database);
+    await organization.removeFolder('folder');
+    await organization.removeTag('tag');
+    const deletedAt = (await database.tags.get('tag'))!.updatedAt;
+    const older = fixture();
+    older.bookmarks.push({ ...older.bookmarks[0]!, id: 'second' });
+    expect(await repository.restore(older)).toEqual({ added: 3, kept: 1 });
+    const library = await repository.export();
+    expect(library.folders.map((record) => record.name)).toEqual(['Reading']);
+    expect(library.tags[0]!.updatedAt).toBeGreaterThan(deletedAt);
+    expect(
+      library.bookmarks.find((record) => record.id === 'second'),
+    ).toMatchObject({ folderId: 'folder', tags: ['tag'] });
+  });
+  it('returns a bookmark from Trash with its newer text and available organization', async () => {
+    const source = fixture();
+    await repository.restore(source);
+    await database.transaction(
+      'rw',
+      database.bookmarks,
+      database.tags,
+      async () => {
+        await database.tags.add({ ...source.tags[0]!, id: 'new', name: 'New' });
+        await database.bookmarks.update('bookmark', {
+          notes: 'Written after the backup',
+          folderId: 'gone',
+          tags: ['new', 'gone'],
+          deletedAt: 9,
+        });
+      },
     );
-    await expect(repository.restore(fixture())).rejects.toThrow('deleted');
-    expect((await repository.export()).bookmarks).toEqual([]);
+    expect(await repository.restore(source)).toEqual({ added: 1, kept: 2 });
+    expect((await repository.export()).bookmarks).toMatchObject([
+      {
+        id: 'bookmark',
+        notes: 'Written after the backup',
+        folderId: 'folder',
+        tags: ['new', 'tag'],
+      },
+    ]);
   });
   it('rolls back folders and tags when a bookmark write fails', async () => {
     function fail() {

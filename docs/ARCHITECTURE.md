@@ -26,7 +26,7 @@ Oasis is a Chromium Manifest V3 extension built with WXT and React. WXT generate
 - Schema changes need a new Dexie version and a migration test.
 - Open the database only from extension pages: ordinary web origins have separate storage.
 
-- `src/database/backup.ts` validates and exports active records in the selected space. Restore checks the merged graph inside a write transaction, preserves existing active IDs and adds only missing records. It never removes records or revives tombstones.
+- `src/database/backup.ts` validates and exports active records in the selected space. Restore checks the merged graph inside a write transaction, preserves existing active IDs, adds missing records and brings deleted ones back. It never removes records; a bookmark that is in Trash keeps the content it has there.
 
 ## UI
 
@@ -115,7 +115,7 @@ The Library notes editor uses the existing optional `Bookmark.notes` field. Its 
 
 Spaces already exist in the schema. The space provider loads active spaces and binds repository instances to the selected ID. The entire feature tree remounts on switching, closing drafts and resetting subscriptions. Failed space-list refreshes retain the last loaded tree and open drafts while storage recovery remains available. Per-tab selection lives in sessionStorage; another tab deleting the selected space falls back to the default. Capture has an explicit selector and starts in the default space in a fresh tab. Libraries, appearance, media, quotes, focus, widgets and weather settings are isolated. Optional weather host access remains browser-wide.
 
-Space deletion tombstones all owned records transactionally and releases personal image payloads. The default cannot be deleted. Bookmark/HTML, album and quote archives operate on the selected space. Version-1 archives retain the canonical `default` namespace at the boundary for compatibility, then map records into the chosen space when restoring. Existing IDs belonging to another space or tombstones are rejected; cross-space copying/remapping remains separate work. Appearance and widget settings remain outside content archives.
+Space deletion tombstones all owned records transactionally and releases personal image payloads. The default cannot be deleted. Bookmark/HTML, album and quote archives operate on the selected space. Version-1 archives retain the canonical `default` namespace at the boundary for compatibility, then map records into the chosen space when restoring. Deleted records come back, and existing IDs belonging to another space are rejected; cross-space copying/remapping remains separate work. Appearance and widget settings remain outside content archives.
 
 ## Optional open history
 

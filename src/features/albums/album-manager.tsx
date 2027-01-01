@@ -404,7 +404,7 @@ export function AlbumManager({ onClose }: { onClose: () => void }) {
                 await verifyArchivedImages(archive.images);
                 if (
                   !window.confirm(
-                    `Restore ${counted(archive.albums.length, 'album')} and ${counted(archive.images.length, 'image')}? Existing records stay unchanged.`,
+                    `Restore ${counted(archive.albums.length, 'album')} and ${counted(archive.images.length, 'image')}? Deleted ones come back and existing ones stay unchanged.`,
                   )
                 )
                   return;

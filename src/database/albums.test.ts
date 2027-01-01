@@ -45,14 +45,12 @@ it('releases image data, retains tombstones and clears selection on deletion', a
   );
   expect((await repository.list()).background?.albumId).toBeUndefined();
 });
-it('round trips archives atomically and protects foreign or deleted IDs', async () => {
+it('round trips archives atomically and protects foreign IDs', async () => {
   const id = await repository.saveAlbum('Nature');
   await repository.addImages(id, [image]);
   const archive = await repository.export();
   await repository.restore(archive);
   expect((await repository.export()).images).toHaveLength(1);
-  await repository.remove(id, 'album');
-  await expect(repository.restore(archive)).rejects.toThrow('unavailable');
   const invalid = structuredClone(archive);
   invalid.images[0]!.albumId = 'missing';
   expect(() => validateAlbumArchive(invalid)).toThrow('relationships');
@@ -66,6 +64,21 @@ it('round trips archives atomically and protects foreign or deleted IDs', async 
     }),
   );
   await expect(foreign.addImages(id, [image])).rejects.toThrow('album');
+});
+it('puts removed images and albums back from a backup made before', async () => {
+  const id = await repository.saveAlbum('Nature');
+  await repository.addImages(id, [image, image]);
+  const archive = await repository.export();
+  await repository.remove(archive.images[0]!.id, 'image');
+  await repository.restore(archive);
+  expect(
+    (await repository.export()).images.map((item) => item.dataUrl),
+  ).toEqual([image.dataUrl, image.dataUrl]);
+  await repository.remove(id, 'album');
+  await repository.restore(archive);
+  const restored = await repository.export();
+  expect(restored.albums.map((album) => album.name)).toEqual(['Nature']);
+  expect(restored.images).toHaveLength(2);
 });
 it('rolls back image batches on storage failure and leaves existing data usable', async () => {
   const id = await repository.saveAlbum('Nature');

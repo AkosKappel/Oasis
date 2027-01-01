@@ -215,9 +215,9 @@ export function BackupManager({ onClose }: { onClose: () => void }) {
           />
         </label>
         <p className="text-sm text-muted-foreground">
-          Restore adds missing items and keeps existing records unchanged.
-          Deleted IDs, conflicting names or invalid relationships stop the
-          entire restore.
+          Restore adds missing items, brings back deleted ones and keeps
+          existing items unchanged. Conflicting names or invalid relationships
+          stop the entire restore.
         </p>
         {backup && (
           <p className="text-sm">

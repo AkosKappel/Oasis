@@ -81,7 +81,7 @@ it('restores quote archives into a fresh profile and rejects dangling references
   invalid.quotes[0]!.collectionId = 'missing';
   expect(() => validateQuoteArchive(invalid)).toThrow('missing');
 });
-it('rolls back archive additions on storage failure and rejects deleted IDs', async () => {
+it('rolls back archive additions on storage failure and brings back deleted quotes', async () => {
   const archive = {
     format: 'oasis-quotes' as const,
     version: 1 as const,
@@ -118,5 +118,8 @@ it('rolls back archive additions on storage failure and rejects deleted IDs', as
   }
   await repository.restore(archive);
   await repository.remove('q', 'quote');
-  await expect(repository.restore(archive)).rejects.toThrow('unavailable');
+  await repository.restore(archive);
+  expect((await repository.export()).quotes.map((quote) => quote.text)).toEqual(
+    ['A note'],
+  );
 });
