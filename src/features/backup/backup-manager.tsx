@@ -105,7 +105,7 @@ export function BackupManager({ onClose }: { onClose: () => void }) {
                 void run(async () => {
                   if (file.size > MAX_BACKUP_BYTES)
                     throw new Error(
-                      'Choose a complete space backup no larger than 64 MB.',
+                      'Choose a complete space backup no larger than 256 MB.',
                     );
                   const archive = parseSpaceBackup(await file.text());
                   setComplete(archive);
@@ -207,7 +207,7 @@ export function BackupManager({ onClose }: { onClose: () => void }) {
                 void run(async () => {
                   if (file.size > MAX_BACKUP_BYTES)
                     throw new Error(
-                      'Choose a bookmark backup no larger than 64 MB.',
+                      'Choose a bookmark backup no larger than 256 MB.',
                     );
                   setBackup(parseBackup(await file.text()));
                 });

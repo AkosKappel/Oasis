@@ -230,3 +230,10 @@ it('round-trips an exported Library larger than the former 10 MB import limit', 
   );
   expect(parseBackup(json).bookmarks).toHaveLength(550);
 });
+
+it('backs up a Library larger than the former 64 MB limit', () => {
+  const backup = fixture();
+  backup.bookmarks[0]!.notes = 'x'.repeat(65 * 1024 * 1024);
+  const restored = parseBackup(serializeBackup(backup));
+  expect(restored.bookmarks[0]!.notes).toHaveLength(65 * 1024 * 1024);
+});

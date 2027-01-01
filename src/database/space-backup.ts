@@ -430,13 +430,13 @@ export function serializeSpaceBackup(value: SpaceBackup) {
   const json = JSON.stringify(validateSpaceBackup(value));
   if (new TextEncoder().encode(json).byteLength > MAX_BACKUP_BYTES)
     throw new Error(
-      'This space backup exceeds 64 MB. Split content into smaller spaces before downloading.',
+      'This space backup exceeds 256 MB. Split content into smaller spaces before downloading.',
     );
   return json;
 }
 export function parseSpaceBackup(json: string) {
   if (new TextEncoder().encode(json).byteLength > MAX_BACKUP_BYTES)
-    throw new Error('Choose a complete space backup no larger than 64 MB.');
+    throw new Error('Choose a complete space backup no larger than 256 MB.');
   let value: unknown;
   try {
     value = JSON.parse(json);

@@ -185,7 +185,7 @@ Task dialogs opened from Home are owned by Home rather than the preview card, so
 
 ### Complete space archives
 
-`space-backup.ts` exports a versioned active-space graph across content, media and settings tables. Existing graph/field validators normalize the archive before download or restore; both directions enforce a 64 MiB file bound. Restore always creates a new space in one transaction, remapping IDs and relationships, including task parents, personal media, quote collections and content preferences. Existing spaces are untouched. Quota or validation failure rolls back the new space and every imported record. Built-in image references stay stable.
+`space-backup.ts` exports a versioned active-space graph across content, media and settings tables. Existing graph/field validators normalize the archive before download or restore; both directions enforce a 256 MiB file bound. Restore always creates a new space in one transaction, remapping IDs and relationships, including task parents, personal media, quote collections and content preferences. Existing spaces are untouched. Quota or validation failure rolls back the new space and every imported record. Built-in image references stay stable.
 
 Runtime behavior restores safely: weather and open counting are off, focus timers are paused/ended using remaining time at export, and request leases are omitted. Active content is included; deleted records are excluded. Portable bookmark, album and quote archives remain separate options.
 
