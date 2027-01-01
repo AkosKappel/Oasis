@@ -16,8 +16,8 @@ assert.equal(manifest.manifest_version, 3);
 assert.deepEqual(
   manifest.permissions.toSorted(),
   target === 'firefox'
-    ? ['activeTab', 'contextMenus']
-    : ['activeTab', 'contextMenus', 'favicon'],
+    ? ['activeTab', 'contextMenus', 'unlimitedStorage']
+    : ['activeTab', 'contextMenus', 'favicon', 'unlimitedStorage'],
 );
 assert.deepEqual(manifest.optional_permissions, ['scripting', 'tabs']);
 assert.deepEqual(manifest.host_permissions ?? [], []);
