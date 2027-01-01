@@ -39,6 +39,32 @@ describe('parseLinkText', () => {
     expect(links('(https://a.example/x).')[0]![0]).toBe('https://a.example/x');
   });
 
+  it('reads CSV addresses from any column', () => {
+    const expected = [
+      ['https://a.example/', 'Hello, world', undefined],
+      ['https://b.example/@48.1,17.1', 'Map', undefined],
+    ];
+    for (const text of [
+      'url,title,tags\nhttps://a.example/,"Hello, world",one\n"https://b.example/@48.1,17.1",Map,two',
+      'id;Title;URL;note\r\n1;Hello, world;https://a.example/;"two\nlines"\r\n2;Map;https://b.example/@48.1,17.1;x',
+      'https://a.example/,"Hello, world"\n"https://b.example/@48.1,17.1",Map',
+      '"Hello, world",https://a.example/,one\nMap,"https://b.example/@48.1,17.1",two',
+    ])
+      expect(links(text)).toEqual(expected);
+  });
+
+  it('keeps commas in addresses that are not in a CSV', () => {
+    const map = 'https://maps.example/@48.1,17.1,15z';
+    for (const text of [map, `${map}\n${map}?b`, `${map} | My map`])
+      expect(links(text)[0]![0]).toBe(map);
+  });
+
+  it('keeps a CSV row whose title has unquoted commas', () => {
+    expect(links('title,url\nHello, world,https://a.example/')).toEqual([
+      ['https://a.example/', 'Hello, world', undefined],
+    ]);
+  });
+
   it('reads nested JSON exports and skips duplicates', () => {
     const json = JSON.stringify({
       children: [

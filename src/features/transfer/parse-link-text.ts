@@ -66,6 +66,79 @@ function fromAnchors(html: string, found: Found[]) {
     });
 }
 
+/** Splits CSV text into rows; undefined when a quoted field never ends. */
+function csvRows(text: string, separator: string): string[][] | undefined {
+  const rows: string[][] = [];
+  let row: string[] = [];
+  let field = '';
+  let quoted = false;
+  for (let index = 0; index < text.length; index++) {
+    const char = text[index]!;
+    if (quoted) {
+      if (char !== '"') field += char;
+      else if (text[index + 1] === '"') field += text[++index];
+      else quoted = false;
+    } else if (char === '"' && !field.trim()) {
+      field = '';
+      quoted = true;
+    } else if (char === separator || char === '\n') {
+      row.push(field.trim());
+      field = '';
+      if (char === '\n') {
+        rows.push(row);
+        row = [];
+      }
+    } else field += char;
+  }
+  if (quoted) return;
+  rows.push([...row, field.trim()]);
+  return rows.filter((fields) => fields.some(Boolean));
+}
+
+const isAddress = (field: string | undefined) =>
+  /^https?:\/\/\S+$/i.test(field ?? '');
+
+/**
+ * Reads CSV by its columns, because an address may contain commas of its own.
+ * Returns false for text that is not clearly CSV, such as a list of map links.
+ */
+function fromCsv(text: string, found: Found[]): boolean {
+  for (const separator of [',', ';']) {
+    const rows = csvRows(text, separator);
+    const [header = [], ...rest] = rows ?? [];
+    const column = header.findIndex((name) =>
+      /^(url|uri|link|href|address)$/i.test(name),
+    );
+    if (rows && header.length > 1 && column >= 0) {
+      const titleColumn = header.findIndex((name) =>
+        /^(title|name)$/i.test(name),
+      );
+      for (const fields of rest)
+        if (isAddress(fields[column]))
+          found.push({ url: fields[column]!, title: fields[titleColumn] });
+        // A row with unquoted separators has its address in another column.
+        else fromLines(fields.join(`${separator} `), found);
+      return true;
+    }
+    const first = header.findIndex(isAddress);
+    if (
+      rows &&
+      first >= 0 &&
+      rows.every((fields) => fields.length > 1 && isAddress(fields[first])) &&
+      (first > 0 || rows.some((fields) => fields.some((x) => /\s/.test(x)))) &&
+      !rows.every((fields) => fields.some((x) => x.includes(' | ')))
+    ) {
+      for (const fields of rows)
+        found.push({
+          url: fields[first]!,
+          title: fields.find((field, index) => index !== first && field),
+        });
+      return true;
+    }
+  }
+  return false;
+}
+
 /** Lines of plain URLs, Markdown links, CSV or TSV rows and "url | title" lists. */
 function fromLines(text: string, found: Found[]) {
   for (const line of text.split(/\r?\n/)) {
@@ -111,7 +184,7 @@ export function parseLinkText(text: string, folderName = ''): HtmlImport {
       fromLines(trimmed, found);
     }
   } else if (/<a\s[^>]*href=/i.test(trimmed)) fromAnchors(trimmed, found);
-  else fromLines(trimmed, found);
+  else if (!fromCsv(trimmed, found)) fromLines(trimmed, found);
   const plan: HtmlImport = {
     folders: folder ? [{ name: folder }] : [],
     bookmarks: [],
