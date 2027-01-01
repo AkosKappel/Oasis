@@ -37,8 +37,20 @@ test('shows opt-in daily web content with attribution and fetches it once a day'
       return route.fulfill({ json: feed });
     },
   );
+  await context.addCookies([
+    {
+      name: 'visitor',
+      value: '1',
+      domain: 'thumb.wikimedia.org',
+      path: '/',
+      secure: true,
+      sameSite: 'None',
+    },
+  ]);
+  const imageHeaders: Promise<Record<string, string>>[] = [];
   await context.route('https://thumb.wikimedia.org/**', (route) => {
     calls.image++;
+    imageHeaders.push(route.request().allHeaders());
     expect(route.request().url()).toContain('/1920px-Sample_lake.jpg');
     return route.fulfill({ contentType: 'image/png', body: png });
   });
@@ -125,6 +137,10 @@ test('shows opt-in daily web content with attribution and fetches it once a day'
   await expect(main).toHaveAttribute('data-background-image', /^wikimedia:/);
   await expect(daily).toContainText('Small steps add up.');
   expect(calls.feed).toBe(1);
+  for (const headers of await Promise.all(imageHeaders)) {
+    expect(headers.cookie).toBeUndefined();
+    expect(headers.referer).toBeUndefined();
+  }
   expect(calls.quote).toBe(1);
 
   await openSettingsPage(page, 'Quote collections');

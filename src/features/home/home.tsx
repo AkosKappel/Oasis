@@ -122,21 +122,40 @@ export function Home({
   }, []);
   const today = localDay(day);
   const providers = useContentProviders(today);
-  const [loadedPicture, setLoadedPicture] = useState<string>();
+  const [loadedPicture, setLoadedPicture] = useState<{
+    url: string;
+    src: string;
+  }>();
   useEffect(() => {
     const url = providers.picture?.url;
     if (!url) return;
-    // Show the picture only once it loads, so offline Home keeps the album image.
-    const image = new Image();
-    image.onload = () => setLoadedPicture(url);
-    image.src = url;
+    const controller = new AbortController();
+    let src: string | undefined;
+    // Fetched here because an image element or a CSS background sends cookies.
+    fetch(url, {
+      credentials: 'omit',
+      referrerPolicy: 'no-referrer',
+      signal: controller.signal,
+    })
+      .then(async (response) => {
+        const file = await response.blob();
+        if (!response.ok || !file.type.startsWith('image/')) return;
+        if (controller.signal.aborted) return;
+        src = URL.createObjectURL(file);
+        setLoadedPicture({ url, src });
+      })
+      .catch(() => {
+        // Offline or unavailable: Home keeps the album image.
+      });
     return () => {
-      image.onload = null;
+      controller.abort();
+      if (src) URL.revokeObjectURL(src);
+      setLoadedPicture(undefined);
     };
   }, [providers.picture?.url]);
   const webPicture =
-    providers.picture && loadedPicture === providers.picture.url
-      ? providers.picture
+    providers.picture && loadedPicture?.url === providers.picture.url
+      ? { ...providers.picture, src: loadedPicture.src }
       : undefined;
   const webQuote = providers.quote;
   const backgroundColors =
@@ -463,7 +482,7 @@ export function Home({
       style={
         webPicture || backgroundImage
           ? {
-              backgroundImage: `linear-gradient(rgb(0 0 0 / ${albums?.background?.dimming ?? 0.6}), rgb(0 0 0 / ${albums?.background?.dimming ?? 0.6})), url(${JSON.stringify(webPicture?.url ?? backgroundImage!.dataUrl)})`,
+              backgroundImage: `linear-gradient(rgb(0 0 0 / ${albums?.background?.dimming ?? 0.6}), rgb(0 0 0 / ${albums?.background?.dimming ?? 0.6})), url(${JSON.stringify(webPicture?.src ?? backgroundImage!.dataUrl)})`,
               backgroundSize: 'cover',
               backgroundPosition: 'center',
             }

@@ -1,6 +1,6 @@
 # Oasis privacy
 
-Effective date: 2026-12-09.
+Effective date: 2027-01-01.
 
 Oasis is a local-first new-tab dashboard and bookmark library. It has no account, backend, analytics, advertising or telemetry. The developer does not receive your bookmarks, notes, images, quotes or activity through Oasis.
 
@@ -16,7 +16,7 @@ Core bookmark and dashboard features work offline. Tag suggestions use only exis
 
 If you enable weather and grant optional host access, city searches go to `geocoding-api.open-meteo.com` and forecasts for the coordinates of your selected city go to `api.open-meteo.com`. Requests also expose ordinary connection information such as your IP address to the provider. Oasis does not request device geolocation. Weather is cached locally and refreshed while used, not through a background crawl. Disabling weather stops its forecast requests in that space; you can also revoke host access in browser extension settings. See [Open-Meteo’s terms and privacy information](https://open-meteo.com/en/terms).
 
-Daily web content is off by default. If you turn on the picture of the day (Settings → Image albums), Oasis requests today’s featured content from `en.wikipedia.org` once a day and loads the picture from Wikimedia servers; no site access is needed because Wikipedia allows these requests. If you turn on the quote of the day (Settings → Quote collections) and allow access to `zenquotes.io`, Oasis requests today’s quote there once a day. Both providers receive ordinary connection information such as your IP address; no cookies or referrer are sent. Only today’s title, author, license and link (or the quote and its author) are stored, and they are forgotten when you turn the source off. See [Wikimedia’s privacy policy](https://foundation.wikimedia.org/wiki/Policy:Privacy_policy) and [ZenQuotes](https://zenquotes.io/).
+Daily web content is off by default. If you turn on the picture of the day (Settings → Image albums), Oasis requests today’s featured content from `en.wikipedia.org` once a day for each space that shows it, and loads the picture from Wikimedia servers when Home opens, unless your browser still has it; no site access is needed because Wikipedia allows these requests. If you turn on the quote of the day (Settings → Quote collections) and allow access to `zenquotes.io`, Oasis requests today’s quote there once a day for each space that shows it. A request that fails is repeated every few minutes while Home is open. Both providers receive ordinary connection information such as your IP address; no cookies or referrer are sent. Only today’s title, author, license and link (or the quote and its author) are stored, and they are forgotten when you turn the source off. See [Wikimedia’s privacy policy](https://foundation.wikimedia.org/wiki/Policy:Privacy_policy) and [ZenQuotes](https://zenquotes.io/).
 
 Home search defaults to your local bookmarks. If you choose Google, DuckDuckGo, Bing or Brave, submitting a query navigates to that provider with the query in the URL. Oasis does not send suggestions or queries while you type. Opening a saved bookmark similarly connects you to the destination site. Each destination applies its own privacy policy.
 
